@@ -61,6 +61,15 @@ export function pageSectionProjection() {
     textAndImageDescription[] ${portableTextProjection},
     textAndImageReverseOrder,
     textAndImageImage ${imageProjection},
+    galleryTitle[] ${portableTextProjection},
+    galleryIntro[] ${portableTextProjection},
+    galleryColumns,
+    galleryItems[] {
+      _key,
+      caption,
+      alt,
+      image ${imageProjection}
+    },
     coverageTitle[] ${portableTextProjection},
     coverageIntro[] ${portableTextProjection},
     coverageOutlinePadding,
@@ -79,6 +88,8 @@ export function pageSectionProjection() {
     ctaDescription[] ${portableTextProjection},
     ctaBackgroundColor,
     ctaTextColor,
+    ctaImagePosition,
+    ctaImage ${imageProjection},
     ctaLinks[] {
       _key,
       type,

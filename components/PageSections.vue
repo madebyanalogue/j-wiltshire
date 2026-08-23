@@ -4,6 +4,7 @@
       <PageSectionHero v-if="section.sectionType === 'hero'" :section="section" />
       <PageSectionServices v-else-if="section.sectionType === 'services'" :section="section" />
       <PageSectionTextAndImage v-else-if="section.sectionType === 'textAndImage'" :section="section" />
+      <PageSectionGallery v-else-if="section.sectionType === 'gallery'" :section="section" />
       <PageSectionCoverageMap v-else-if="section.sectionType === 'coverageMap'" :section="section" />
       <PageSectionTestimonial v-else-if="section.sectionType === 'testimonial'" :section="section" />
       <PageSectionCta v-else-if="section.sectionType === 'cta'" :section="section" />

@@ -5,6 +5,10 @@ import {
   getContactFormSubjectName,
   validateContactFormValues,
 } from '~/utils/contactFormFields'
+import { assertContactFormNotSpam, getClientIp } from '~/server/utils/contactSpam'
+
+/** Hard destination — website enquiries always go here. */
+const CONTACT_TO_EMAIL = 'J-wiltshire@hotmail.co.uk'
 
 function escapeHtml(value) {
   return String(value)
@@ -18,6 +22,29 @@ export default defineEventHandler(async (event) => {
   const body = await readBody(event)
   const fields = Array.isArray(body?.fields) ? body.fields : []
   const values = body?.values && typeof body.values === 'object' ? body.values : {}
+  const config = useRuntimeConfig()
+
+  const spamResult = assertContactFormNotSpam({
+    honeypot: body?.website,
+    startedAt: body?.startedAt,
+    values,
+    ip: getClientIp(event),
+    origin: getHeader(event, 'origin'),
+    referer: getHeader(event, 'referer'),
+    siteUrl: config.public?.siteUrl || process.env.NUXT_SITE_URL,
+  })
+
+  // Pretend success so bots stop retrying.
+  if (spamResult.silent) {
+    return { success: true }
+  }
+
+  if (spamResult.error) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: spamResult.error,
+    })
+  }
 
   const validationError = validateContactFormValues(fields, values)
   if (validationError) {
@@ -27,14 +54,15 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  const config = useRuntimeConfig()
-
-  if (!config.resendApiKey || !config.contactFormFromEmail || !config.contactFormToEmail) {
+  if (!config.resendApiKey) {
     throw createError({
       statusCode: 500,
-      statusMessage: 'Contact form is not configured.',
+      statusMessage: 'Contact form email is not configured (missing RESEND_API_KEY).',
     })
   }
+
+  const fromEmail = config.contactFormFromEmail
+    || 'J Wiltshire Tree Care <onboarding@resend.dev>'
 
   const submissionFields = buildContactFormSubmission(fields, values)
     .filter((field) => field.value)
@@ -68,11 +96,22 @@ export default defineEventHandler(async (event) => {
     .join('\n')
 
   const emailPayload = {
-    from: config.contactFormFromEmail,
-    to: config.contactFormToEmail,
-    subject: `Contact form: ${subjectName}`,
-    html: `<h2>New contact form submission</h2>${htmlFields}`,
-    text: ['New contact form submission', '', textFields].join('\n'),
+    from: fromEmail,
+    to: CONTACT_TO_EMAIL,
+    subject: `J Wiltshire Tree Care enquiry: ${subjectName}`,
+    html: `
+      <h2>New website enquiry</h2>
+      ${htmlFields}
+      <hr>
+      <p style="color:#666;font-size:12px">Sent via jwiltshiretreecare.co.uk contact form</p>
+    `,
+    text: [
+      'New website enquiry',
+      '',
+      textFields,
+      '',
+      'Sent via jwiltshiretreecare.co.uk contact form',
+    ].join('\n'),
   }
 
   if (replyTo) emailPayload.replyTo = replyTo
@@ -82,7 +121,7 @@ export default defineEventHandler(async (event) => {
     console.error('Resend error:', error)
     throw createError({
       statusCode: 500,
-      statusMessage: 'Failed to send message. Please try again.',
+      statusMessage: 'Failed to send message. Please try again, or call 07534 984735.',
     })
   }
 

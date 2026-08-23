@@ -28,7 +28,7 @@ const props = defineProps({
   section: { type: Object, required: true },
 })
 
-const imageUrl = computed(() => resolveSanityAssetUrl(props.section?.textAndImageImage?.asset))
+const imageUrl = computed(() => resolveSanityAssetUrl(props.section?.textAndImageImage?.asset) || '')
 </script>
 
 <style scoped>
@@ -59,6 +59,7 @@ const imageUrl = computed(() => resolveSanityAssetUrl(props.section?.textAndImag
   min-height: 280px;
   border-radius: 24px;
   object-fit: cover;
+  background: transparent;
 }
 
 .text-image__placeholder {

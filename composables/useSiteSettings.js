@@ -25,8 +25,9 @@ export function useSiteSettings() {
     return faviconMimeTypes[extension] || 'image/png'
   })
   const business = computed(() => settings.value?.business || null)
+  const headerLogoUrl = computed(() => resolveSanityAssetUrl(settings.value?.business?.logo?.asset) || '')
   const businessLogoUrl = computed(() => (
-    resolveSanityAssetUrl(settings.value?.business?.logo?.asset)
+    headerLogoUrl.value
     || faviconUrl.value
     || facebookShareImage.value
     || ''
@@ -64,6 +65,7 @@ export function useSiteSettings() {
     faviconType,
     business,
     businessLogoUrl,
+    headerLogoUrl,
     footerBackgroundColor,
     footerTextColor,
     footerLegal,

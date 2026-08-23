@@ -49,5 +49,17 @@ export function resolveSanityAssetUrl(asset) {
   if (!match) return null
 
   const [, assetId, width, height, ext] = match
-  return `https://cdn.sanity.io/images/${assetId}/${width}x${height}.${ext}`
+  let projectId = ''
+  let dataset = 'production'
+
+  try {
+    const config = useRuntimeConfig()
+    projectId = config?.public?.sanity?.projectId || ''
+    dataset = config?.public?.sanity?.dataset || 'production'
+  } catch {
+    // Outside Nuxt context — fall through without a CDN rebuild.
+  }
+
+  if (!projectId) return null
+  return `https://cdn.sanity.io/images/${projectId}/${dataset}/${assetId}-${width}x${height}.${ext}`
 }

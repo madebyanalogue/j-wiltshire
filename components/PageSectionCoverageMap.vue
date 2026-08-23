@@ -98,6 +98,9 @@ onBeforeUnmount(() => {
 }
 
 .coverage__map {
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
   height: min(68vh, 620px);
   min-height: 360px;
   border-radius: 24px;

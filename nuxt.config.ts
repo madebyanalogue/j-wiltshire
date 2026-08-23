@@ -36,10 +36,12 @@ export default defineNuxtConfig({
   },
   runtimeConfig: {
     resendApiKey: process.env.RESEND_API_KEY || '',
-    contactFormFromEmail: process.env.CONTACT_FORM_FROM_EMAIL || '',
-    contactFormToEmail: process.env.CONTACT_FORM_TO_EMAIL || '',
+    contactFormFromEmail: process.env.CONTACT_FORM_FROM_EMAIL || 'J Wiltshire Tree Care <onboarding@resend.dev>',
+    // Destination is hard-locked in server/api/contact.post.js to J-wiltshire@hotmail.co.uk
+    contactFormToEmail: 'J-wiltshire@hotmail.co.uk',
     sanityUseCdn: process.env.SANITY_USE_CDN === 'true',
     public: {
+      siteUrl,
       sanity: {
         projectId: process.env.SANITY_PROJECT_ID || '',
         dataset: process.env.SANITY_DATASET || 'production',

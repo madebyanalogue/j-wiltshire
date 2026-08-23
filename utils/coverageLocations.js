@@ -45,8 +45,8 @@ export const SERVICES = [
 
 export const IDENTIFIERS = [
   'Tree Surgeon',
-  'Tree Surgery',
   'Arborist',
-  'Insured',
-  'Qualified',
+  'NPTC Qualified',
+  'Insured to £5m',
+  'Friendly local service',
 ]

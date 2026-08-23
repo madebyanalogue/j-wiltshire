@@ -2,16 +2,39 @@
   <header class="header">
     <div class="header__inner wrapper">
       <NuxtLink to="/" class="header__logo" aria-label="J Wiltshire Tree Care home">
-        <span class="header__mark" aria-hidden="true" />
+        <img
+          v-if="headerLogoUrl"
+          class="header__mark header__mark--image"
+          :src="headerLogoUrl"
+          alt=""
+          width="40"
+          height="40"
+        >
+        <span
+          v-else
+          class="header__mark"
+          aria-hidden="true"
+        />
         <span class="header__name">J Wiltshire <em>Tree Care</em></span>
       </NuxtLink>
 
-      <nav v-if="items.length" class="header__nav" aria-label="Main">
+      <nav class="header__nav" aria-label="Main">
         <ul>
-          <li v-for="item in items" :key="item._key || item.text">
+          <li v-for="item in linkItems" :key="item._key || item.text">
             <a
               :href="getMenuItemUrl(item)"
-              :class="{ button: item.isButton }"
+              @click="onMenuClick($event, getMenuItemUrl(item))"
+            >
+              {{ item.text }}
+            </a>
+          </li>
+          <li v-if="telephoneHref">
+            <a class="header__phone" :href="telephoneHref">{{ telephoneDisplay }}</a>
+          </li>
+          <li v-for="item in buttonItems" :key="item._key || item.text">
+            <a
+              :href="getMenuItemUrl(item)"
+              class="button"
               @click="onMenuClick($event, getMenuItemUrl(item))"
             >
               {{ item.text }}
@@ -24,10 +47,29 @@
 </template>
 
 <script setup>
-const { mainMenu } = useSiteSettings()
+const { mainMenu, headerLogoUrl, business } = useSiteSettings()
 const { getMenuItemUrl, onMenuClick } = useMenuLinks()
 
-const items = computed(() => (mainMenu.value?.items || []).filter((item) => item?.itemType !== 'divider' && item?.itemType !== 'spacer'))
+const items = computed(() => (mainMenu.value?.items || []).filter((item) => {
+  if (item?.itemType === 'divider' || item?.itemType === 'spacer') return false
+  const url = getMenuItemUrl(item)
+  return !String(url || '').startsWith('tel:')
+}))
+const linkItems = computed(() => items.value.filter((item) => !item.isButton))
+const buttonItems = computed(() => items.value.filter((item) => item.isButton))
+
+const telephone = computed(() => business.value?.telephone?.trim() || '')
+const telephoneHref = computed(() => {
+  const digits = telephone.value.replace(/[^\d+]/g, '')
+  return digits ? `tel:${digits}` : ''
+})
+const telephoneDisplay = computed(() => {
+  const digits = telephone.value.replace(/\D/g, '')
+  if (digits.length === 11 && digits.startsWith('07')) {
+    return `${digits.slice(0, 5)} ${digits.slice(5)}`
+  }
+  return telephone.value
+})
 </script>
 
 <style scoped>
@@ -64,6 +106,14 @@ const items = computed(() => (mainMenu.value?.items || []).filter((item) => item
     var(--canopy);
 }
 
+.header__mark--image {
+  width: 40px;
+  height: 40px;
+  border-radius: 0;
+  background: transparent;
+  object-fit: contain;
+}
+
 .header__name em {
   font-family: var(--serif-font);
   font-style: italic;
@@ -77,8 +127,14 @@ const items = computed(() => (mainMenu.value?.items || []).filter((item) => item
   list-style: none;
 }
 
+.header__phone {
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--canopy);
+}
+
 @media (max-width: 700px) {
-  .header__nav a:not(.button) {
+  .header__nav a:not(.button):not(.header__phone) {
     display: none;
   }
 }

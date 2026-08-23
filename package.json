@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": "20.x"
   },
   "scripts": {
     "build": "nuxt build",
@@ -20,6 +20,7 @@
     "@sanity/image-url": "^2.0.2",
     "leaflet": "^1.9.4",
     "nuxt": "^4.4.7",
+    "oxc-parser": "^0.146.0",
     "resend": "^6.12.4"
   },
   "devDependencies": {

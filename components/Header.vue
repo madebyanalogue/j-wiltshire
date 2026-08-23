@@ -1,7 +1,12 @@
 <template>
   <header class="header">
     <div class="header__inner wrapper">
-      <NuxtLink to="/" class="header__logo" aria-label="J Wiltshire Tree Care home">
+      <NuxtLink
+        to="/"
+        class="header__logo"
+        aria-label="J Wiltshire Tree Care home"
+        @click="onLogoClick"
+      >
         <img
           v-if="headerLogoUrl"
           class="header__mark header__mark--image"
@@ -49,6 +54,7 @@
 <script setup>
 const { mainMenu, headerLogoUrl, business } = useSiteSettings()
 const { getMenuItemUrl, onMenuClick } = useMenuLinks()
+const route = useRoute()
 
 const items = computed(() => (mainMenu.value?.items || []).filter((item) => {
   if (item?.itemType === 'divider' || item?.itemType === 'spacer') return false
@@ -70,6 +76,15 @@ const telephoneDisplay = computed(() => {
   }
   return telephone.value
 })
+
+function onLogoClick(event) {
+  if (route.path !== '/') return
+  event.preventDefault()
+  if (window.location.hash) {
+    history.replaceState(null, '', '/')
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
 </script>
 
 <style scoped>

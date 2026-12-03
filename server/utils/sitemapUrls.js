@@ -1,3 +1,4 @@
+import { listLocalSitemapPaths } from '~/utils/localPages'
 import { getSanityClient, isSanityConfigured } from '~/utils/sanity'
 
 function toLastmod(value) {
@@ -12,29 +13,38 @@ function pagePath(slug) {
 }
 
 export async function fetchSitemapUrls(config) {
-  if (!isSanityConfigured(config)) {
-    return [{ loc: '/' }]
-  }
-
-  const client = getSanityClient(config)
-  const pages = await client.fetch(`*[_type == "page" && defined(slug.current)] {
-    "slug": slug.current,
-    _updatedAt
-  }`)
-
   const urls = []
   const seen = new Set()
 
-  for (const page of pages || []) {
-    const loc = pagePath(page.slug)
-    if (seen.has(loc)) continue
+  const add = (loc, lastmod) => {
+    if (!loc || seen.has(loc)) return
     seen.add(loc)
-    urls.push({
-      loc,
-      lastmod: toLastmod(page._updatedAt),
-    })
+    urls.push(lastmod ? { loc, lastmod } : { loc })
   }
 
-  if (!seen.has('/')) urls.unshift({ loc: '/' })
+  add('/')
+
+  for (const loc of listLocalSitemapPaths()) {
+    add(loc)
+  }
+
+  if (!isSanityConfigured(config)) {
+    return urls
+  }
+
+  try {
+    const client = getSanityClient(config)
+    const pages = await client.fetch(`*[_type == "page" && defined(slug.current)] {
+      "slug": slug.current,
+      _updatedAt
+    }`)
+
+    for (const page of pages || []) {
+      add(pagePath(page.slug), toLastmod(page._updatedAt))
+    }
+  } catch (error) {
+    console.error('Failed to load sitemap pages', error)
+  }
+
   return urls
 }

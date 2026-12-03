@@ -1,23 +1,15 @@
 <template>
-  <footer
-    class="footer"
-    :style="{
-      background: `var(--${footerBackgroundColor})`,
-      color: `var(--${footerTextColor})`,
-    }"
-  >
+  <footer class="footer">
     <div class="wrapper footer__grid">
       <div>
         <p class="eyebrow">{{ business?.name || siteTitle }}</p>
         <p class="h3 footer__legal-name">{{ business?.legalName }}</p>
-        <address class="footer__address">
-          <span v-if="business?.address?.streetAddress">{{ business.address.streetAddress }}</span>
+        <address v-if="localityLine" class="footer__address">
           <span>{{ localityLine }}</span>
-          <span v-if="business?.address?.postalCode">{{ business.address.postalCode }}</span>
         </address>
         <p v-if="business?.companyNumber">Company number {{ business.companyNumber }}</p>
-        <p v-if="business?.telephone">
-          <a :href="`tel:${business.telephone}`">{{ business.telephone }}</a>
+        <p v-if="businessPhoneTel">
+          <a :href="`tel:${businessPhoneTel}`">{{ businessPhoneDisplay }}</a>
         </p>
         <p v-if="business?.email">
           <a :href="`mailto:${business.email}`">{{ business.email }}</a>
@@ -27,14 +19,27 @@
       <div>
         <p class="eyebrow">Services</p>
         <ul class="footer__list">
-          <li v-for="service in services" :key="service">{{ service }}</li>
+          <li v-for="service in serviceLinks" :key="service.slug || service.title">
+            <NuxtLink v-if="service.slug" :to="`/services/${service.slug}`">
+              {{ service.title }}
+            </NuxtLink>
+            <span v-else>{{ service.title }}</span>
+          </li>
         </ul>
       </div>
 
       <div>
         <p class="eyebrow">Areas covered</p>
         <ul class="footer__list footer__list--areas">
-          <li v-for="area in areas" :key="area">{{ area }}</li>
+          <li v-for="area in areaLinks" :key="area.slug || area.name">
+            <NuxtLink
+              v-if="area.slug && area.priority"
+              :to="`/areas/${area.slug}`"
+            >
+              {{ area.name }}
+            </NuxtLink>
+            <span v-else>{{ area.name }}</span>
+          </li>
         </ul>
       </div>
     </div>
@@ -56,18 +61,49 @@
 </template>
 
 <script setup>
+import { COVERAGE_LOCATIONS, SERVICES } from '~/utils/coverageLocations'
+import { isPriorityAreaSlug } from '~/utils/localPages'
+import { slugify } from '~/utils/slugify'
+
 const {
   siteTitle,
   business,
   footerLegal,
   footerMenu,
-  footerBackgroundColor,
-  footerTextColor,
+  businessPhoneDisplay,
+  businessPhoneTel,
 } = useSiteSettings()
 const { getMenuItemUrl, onMenuClick } = useMenuLinks()
 
-const services = computed(() => business.value?.services || [])
-const areas = computed(() => business.value?.areasServed || [])
+const serviceLinks = computed(() => {
+  const fromBusiness = (business.value?.services || []).map((title) => {
+    const match = SERVICES.find((service) => service.title === title)
+    return {
+      title,
+      slug: match?.slug || slugify(title),
+    }
+  })
+  return fromBusiness.length
+    ? fromBusiness
+    : SERVICES.map((service) => ({ title: service.title, slug: service.slug }))
+})
+
+const areaLinks = computed(() => {
+  const names = business.value?.areasServed?.length
+    ? business.value.areasServed
+    : COVERAGE_LOCATIONS.map((location) => location.name)
+
+  return names.map((name) => {
+    const match = COVERAGE_LOCATIONS.find((location) => location.name === name)
+    const slug = match?.slug || slugify(name)
+    return {
+      name,
+      slug,
+      priority: isPriorityAreaSlug(slug),
+    }
+  })
+})
+
 const footerItems = computed(() => (footerMenu.value?.items || []).filter((item) => item?.itemType === 'link'))
 const localityLine = computed(() => [
   business.value?.address?.addressLocality,
@@ -78,6 +114,9 @@ const localityLine = computed(() => [
 <style scoped>
 .footer {
   padding: 72px 0 36px;
+  background: var(--background-color);
+  color: var(--color-text);
+  border-top: 1px solid var(--border-colour);
 }
 
 .footer__grid {
@@ -120,13 +159,14 @@ const localityLine = computed(() => [
   gap: 16px;
   margin-top: 48px;
   padding-top: 24px;
-  border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent);
-  font-size: 0.88rem;
-  opacity: 0.86;
+  border-top: 1px solid var(--border-colour);
+  font-size: var(--text-sm);
+  color: var(--color-muted);
 }
 
 .footer__bottom nav {
   display: flex;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 12px 18px;
 }
 </style>

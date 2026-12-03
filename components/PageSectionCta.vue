@@ -2,10 +2,7 @@
   <section
     :id="section.anchorId || undefined"
     class="section cta"
-    :style="{
-      background: `var(--${section.ctaBackgroundColor || 'canopy'})`,
-      color: `var(--${section.ctaTextColor || 'cream'})`,
-    }"
+    :class="sectionPaddingClasses"
   >
     <div
       class="wrapper cta__layout"
@@ -33,10 +30,11 @@
         </div>
         <div class="cta__actions">
           <a
-            v-for="link in section.ctaLinks || []"
+            v-for="(link, index) in section.ctaLinks || []"
             :key="link._key || link.linkTitle"
             :href="getPageOrUrlLinkUrl(link, whatsappUrl)"
-            class="button button--on-dark"
+            class="button"
+            :class="ctaButtonClass(index)"
             @click="onMenuClick($event, getPageOrUrlLinkUrl(link, whatsappUrl))"
           >
             {{ link.linkTitle }}
@@ -55,6 +53,8 @@ const props = defineProps({
   section: { type: Object, required: true },
 })
 
+const sectionPaddingClasses = useSectionPaddingClasses(() => props.section)
+
 const { whatsappUrl } = useSiteSettings()
 const { onMenuClick } = useMenuLinks()
 
@@ -66,6 +66,12 @@ const imageAlt = computed(() => (
 ))
 
 const imageOnRight = computed(() => props.section?.ctaImagePosition === 'right')
+
+function ctaButtonClass(index) {
+  if (index === 1) return 'button--secondary'
+  if (index >= 2) return 'button--tertiary'
+  return undefined
+}
 </script>
 
 <style scoped>
@@ -105,7 +111,7 @@ const imageOnRight = computed(() => props.section?.ctaImagePosition === 'right')
 
 .cta__copy {
   display: grid;
-  gap: 16px;
+  gap: var(--gap-lg);
   max-width: 640px;
 }
 
@@ -113,11 +119,5 @@ const imageOnRight = computed(() => props.section?.ctaImagePosition === 'right')
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-}
-
-.button--on-dark {
-  background: var(--cream);
-  color: var(--canopy);
-  border-color: var(--cream);
 }
 </style>

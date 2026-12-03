@@ -1,5 +1,5 @@
 <template>
-  <section :id="section.anchorId || undefined" class="section">
+  <section :id="section.anchorId || undefined" class="section" :class="sectionPaddingClasses">
     <div class="wrapper text-image" :class="{ 'text-image--reverse': section.textAndImageReverseOrder }">
       <div class="text-image__media">
         <img
@@ -10,7 +10,7 @@
         <div v-else class="text-image__placeholder" />
       </div>
       <div class="text-image__copy">
-        <div v-if="section.textAndImageTitle?.length" class="h2">
+        <div v-if="section.textAndImageTitle?.length" :class="titleClass">
           <SanityContent :blocks="section.textAndImageTitle" />
         </div>
         <div v-if="section.textAndImageDescription?.length">
@@ -27,6 +27,12 @@ import { resolveSanityAssetUrl } from '~/utils/sanity'
 const props = defineProps({
   section: { type: Object, required: true },
 })
+
+const sectionPaddingClasses = useSectionPaddingClasses(() => props.section)
+
+const titleClass = computed(() => (
+  props.section?.textAndImageTitleStyle === 'h1' ? 'h1' : 'h2'
+))
 
 const imageUrl = computed(() => resolveSanityAssetUrl(props.section?.textAndImageImage?.asset) || '')
 </script>
@@ -50,20 +56,19 @@ const imageUrl = computed(() => resolveSanityAssetUrl(props.section?.textAndImag
 
 .text-image__copy {
   display: grid;
-  gap: 16px;
+  gap: var(--gap-lg);
 }
 
 .text-image__placeholder,
 .text-image__media img {
   width: 100%;
   min-height: 280px;
-  border-radius: 24px;
+  border-radius: 3px;
   object-fit: cover;
   background: transparent;
 }
 
 .text-image__placeholder {
-  background:
-    linear-gradient(160deg, var(--leaf), var(--canopy) 55%, var(--bark));
+  background: var(--color-border);
 }
 </style>

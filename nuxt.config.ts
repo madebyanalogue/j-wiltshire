@@ -24,14 +24,7 @@ export default defineNuxtConfig({
         { charset: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
       ],
-      link: [
-        { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
-        { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
-        {
-          rel: 'stylesheet',
-          href: 'https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Outfit:wght@400;500;600&display=swap',
-        },
-      ],
+      link: [],
     },
   },
   runtimeConfig: {
@@ -40,8 +33,12 @@ export default defineNuxtConfig({
     // Destination is hard-locked in server/api/contact.post.js to J-wiltshire@hotmail.co.uk
     contactFormToEmail: 'J-wiltshire@hotmail.co.uk',
     sanityUseCdn: process.env.SANITY_USE_CDN === 'true',
+    // Server-only Places lookup for the live Google Reviews badge
+    googleMapsApiKey: process.env.GOOGLE_MAPS_API_KEY || '',
+    googlePlaceId: process.env.GOOGLE_PLACE_ID || '',
     public: {
       siteUrl,
+      googleMapsApiKey: process.env.GOOGLE_MAPS_API_KEY || '',
       sanity: {
         projectId: process.env.SANITY_PROJECT_ID || '',
         dataset: process.env.SANITY_DATASET || 'production',
@@ -54,6 +51,13 @@ export default defineNuxtConfig({
     preset: process.env.VERCEL ? 'vercel' : 'node-server',
     compressPublicAssets: true,
     routeRules: {
+      '/home': { redirect: { to: '/', statusCode: 301 } },
+      '/home/': { redirect: { to: '/', statusCode: 301 } },
+      '/ui-kit': {
+        headers: {
+          'X-Robots-Tag': 'noindex, nofollow',
+        },
+      },
       '/api/**': {
         headers: {
           'Cache-Control': 'no-store',

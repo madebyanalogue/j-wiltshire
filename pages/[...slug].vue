@@ -18,7 +18,7 @@ const slug = computed(() => {
 const { data: page, pending, error, status } = useAsyncData(
   () => `page-${slug.value}`,
   () => $fetch(`/api/page/${slug.value}`),
-  { watch: [slug], lazy: true, ...freshDataOptions },
+  { watch: [slug], ...freshDataOptions },
 )
 
 const showLoading = computed(() => status.value === 'pending' || (pending.value && !page.value))

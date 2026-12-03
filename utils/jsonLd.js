@@ -1,4 +1,5 @@
-import { COVERAGE_LOCATIONS, SERVICES } from './coverageLocations.js'
+import { COVERAGE_LOCATIONS, SEO_SERVICE_TERMS, SERVICES } from './coverageLocations.js'
+import { phoneTelHref } from './phone.js'
 
 const DAY_TO_SCHEMA = {
   monday: 'Monday',
@@ -21,20 +22,17 @@ export function absoluteUrl(siteUrl, path = '/') {
 export function buildPostalAddress(address) {
   if (!address) return null
 
-  const streetAddress = address.streetAddress?.trim()
+  // Public site only exposes town / region — never street or full postcode.
   const addressLocality = address.addressLocality?.trim()
   const addressRegion = address.addressRegion?.trim()
-  const postalCode = address.postalCode?.trim()
   const addressCountry = address.addressCountry?.trim() || 'GB'
 
-  if (!streetAddress && !addressLocality && !postalCode) return null
+  if (!addressLocality && !addressRegion) return null
 
   return {
     '@type': 'PostalAddress',
-    ...(streetAddress ? { streetAddress } : {}),
     ...(addressLocality ? { addressLocality } : {}),
     ...(addressRegion ? { addressRegion } : {}),
-    ...(postalCode ? { postalCode } : {}),
     addressCountry,
   }
 }
@@ -88,7 +86,11 @@ export function buildSiteJsonLd({
   const openingHoursSpecification = buildOpeningHoursSpecification(officeHours)
   const sameAs = uniqueStrings(business?.sameAs)
   const areas = uniqueStrings(business?.areasServed?.length ? business.areasServed : COVERAGE_LOCATIONS.map((item) => item.name))
-  const services = uniqueStrings(business?.services?.length ? business.services : SERVICES.map((item) => item.title))
+  const services = uniqueStrings([
+    ...(business?.services?.length ? business.services : SERVICES.map((item) => item.title)),
+    ...SEO_SERVICE_TERMS,
+  ])
+  const telephone = phoneTelHref(business?.telephone)
 
   const organization = {
     '@type': ['LocalBusiness', 'HomeAndConstructionBusiness'],
@@ -99,7 +101,7 @@ export function buildSiteJsonLd({
     ...(business?.legalName?.trim() ? { legalName: business.legalName.trim() } : {}),
     ...(business?.description?.trim() ? { description: business.description.trim() } : {}),
     ...(logoUrl ? { logo: absoluteUrl(origin, logoUrl), image: absoluteUrl(origin, logoUrl) } : {}),
-    ...(business?.telephone?.trim() ? { telephone: business.telephone.trim() } : {}),
+    ...(telephone ? { telephone } : {}),
     ...(business?.email?.trim() ? { email: business.email.trim() } : {}),
     ...(address ? { address } : {}),
     ...(geo ? { geo } : {}),
@@ -138,7 +140,6 @@ export function buildSiteJsonLd({
       name: 'Companies House Number',
       value: business.companyNumber.trim(),
     }
-    organization.taxID = business.companyNumber.trim()
   }
 
   return {
@@ -154,6 +155,94 @@ export function buildSiteJsonLd({
         inLanguage: 'en-GB',
       },
     ],
+  }
+}
+
+export function buildLandingPageJsonLd({
+  siteUrl,
+  page,
+  businessName,
+}) {
+  const origin = String(siteUrl || '').replace(/\/$/, '')
+  if (!origin || !page?.path) return null
+
+  const organizationId = `${origin}/#organization`
+  const pageUrl = absoluteUrl(origin, page.path)
+  const areaServed = page.type === 'area' && page.areaName
+    ? [{ '@type': 'City', name: page.areaName }]
+    : (page.areas || []).map((area) => ({
+        '@type': 'City',
+        name: typeof area === 'string' ? area : area.name,
+      }))
+
+  const graph = [
+    {
+      '@type': 'WebPage',
+      '@id': `${pageUrl}#webpage`,
+      url: pageUrl,
+      name: page.seoTitle || page.title,
+      description: page.seoDescription || page.intro,
+      isPartOf: { '@id': `${origin}/#website` },
+      about: { '@id': organizationId },
+      inLanguage: 'en-GB',
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${pageUrl}#breadcrumb`,
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Home',
+          item: `${origin}/`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: page.type === 'service' ? 'Services' : 'Areas',
+          item: page.type === 'service' ? `${origin}/#services` : `${origin}/#coverage`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 3,
+          name: page.serviceName || page.areaName || page.headline,
+          item: pageUrl,
+        },
+      ],
+    },
+  ]
+
+  if (page.type === 'service' && page.serviceName) {
+    graph.push({
+      '@type': 'Service',
+      '@id': `${pageUrl}#service`,
+      name: page.serviceName,
+      description: page.seoDescription || page.intro,
+      provider: { '@id': organizationId },
+      areaServed: areaServed.length ? areaServed : undefined,
+      url: pageUrl,
+    })
+  }
+
+  if (page.type === 'area' && page.areaName) {
+    graph.push({
+      '@type': 'Service',
+      '@id': `${pageUrl}#local-service`,
+      name: `Tree surgery in ${page.areaName}`,
+      description: page.seoDescription || page.intro,
+      provider: {
+        '@type': 'LocalBusiness',
+        '@id': organizationId,
+        name: businessName || 'J Wiltshire Tree Care',
+      },
+      areaServed: [{ '@type': 'City', name: page.areaName }],
+      url: pageUrl,
+    })
+  }
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': graph,
   }
 }
 

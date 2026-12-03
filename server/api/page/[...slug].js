@@ -1,7 +1,15 @@
 import { getSanityClient, isSanityConfigured } from '~/utils/sanity'
 import { getRouterPageSlug, sanityFetchOptions } from '~/server/utils/sanityQuery'
 import { pageSectionProjection, portableTextProjection } from '~/server/utils/pageSectionProjection'
-import { getDefaultHomePage } from '~/utils/defaultContent'
+import { ensureEmergencySection, getDefaultHomePage } from '~/utils/defaultContent'
+
+function withEmergencySection(page, slug) {
+  if (!page || slug !== 'home') return page
+  return {
+    ...page,
+    sections: ensureEmergencySection(page.sections || []),
+  }
+}
 
 export default defineEventHandler(async (event) => {
   const slug = getRouterPageSlug(event) || 'home'
@@ -38,10 +46,10 @@ export default defineEventHandler(async (event) => {
       throw createError({ statusCode: 404, statusMessage: 'Page not found' })
     }
 
-    return page
+    return withEmergencySection(page, slug)
   } catch (error) {
-    if (error.statusCode) throw error
     if (slug === 'home') return getDefaultHomePage()
+    if (error.statusCode) throw error
     throw createError({
       statusCode: 500,
       message: 'Failed to fetch page',

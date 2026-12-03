@@ -1,3 +1,7 @@
+import { SERVICE_HUB_GEO } from '~/utils/coverageLocations'
+import { absoluteUrl } from '~/utils/jsonLd'
+import { DEFAULT_OFFICE_HOURS } from '~/utils/officeHours'
+import { formatPhoneDisplay, phoneTelHref } from '~/utils/phone'
 import { resolveSanityAssetUrl } from '~/utils/sanity'
 
 const faviconMimeTypes = {
@@ -13,18 +17,47 @@ export function useSiteSettings() {
     key: 'siteSettings',
     ...freshDataOptions,
   })
+  const siteConfig = useSiteConfig()
+  const requestURL = useRequestURL()
+  const siteOrigin = computed(() => {
+    const configured = String(siteConfig.url || '').replace(/\/$/, '')
+    if (configured) return configured
+    return String(requestURL.origin || '').replace(/\/$/, '')
+  })
 
   const siteTitle = computed(() => settings.value?.title || 'J Wiltshire Tree Care')
   const seoTitle = computed(() => settings.value?.seoTitle || settings.value?.title || 'J Wiltshire Tree Care')
   const seoDescription = computed(() => settings.value?.seoDescription || '')
-  const facebookShareImage = computed(() => resolveSanityAssetUrl(settings.value?.facebookShareImage?.asset))
+  const facebookShareImage = computed(() => {
+    const fromCms = resolveSanityAssetUrl(settings.value?.facebookShareImage?.asset)
+    if (fromCms) return fromCms
+    const fallbackPath = settings.value?.defaultShareImagePath || '/images/gallery/01-van-chipper.jpg'
+    return absoluteUrl(siteOrigin.value, fallbackPath)
+  })
   const faviconUrl = computed(() => resolveSanityAssetUrl(settings.value?.favicon?.asset) || '/favicon.svg')
   const faviconType = computed(() => {
     if (!settings.value?.favicon?.asset) return 'image/svg+xml'
     const extension = settings.value?.favicon?.asset?.extension?.toLowerCase() || 'png'
     return faviconMimeTypes[extension] || 'image/png'
   })
-  const business = computed(() => settings.value?.business || null)
+  const business = computed(() => {
+    const value = settings.value?.business
+    if (!value) return null
+    const latitude = Number(value.geo?.latitude)
+    const longitude = Number(value.geo?.longitude)
+    const hasGeo = Number.isFinite(latitude) && Number.isFinite(longitude)
+    return {
+      ...value,
+      geo: hasGeo ? { latitude, longitude } : { ...SERVICE_HUB_GEO },
+    }
+  })
+  const officeHours = computed(() => settings.value?.officeHours?.schedule?.length
+    ? settings.value.officeHours
+    : DEFAULT_OFFICE_HOURS)
+  const redirects = computed(() => (settings.value?.redirects || []).filter((item) => item?.enabled !== false && item?.from && item?.to))
+  const businessPhoneDisplay = computed(() => formatPhoneDisplay(business.value?.telephone))
+  const businessPhoneTel = computed(() => phoneTelHref(business.value?.telephone))
+  const siteLogoSvg = computed(() => settings.value?.business?.logoSvg?.trim() || '')
   const headerLogoUrl = computed(() => resolveSanityAssetUrl(settings.value?.business?.logo?.asset) || '')
   const businessLogoUrl = computed(() => (
     headerLogoUrl.value
@@ -64,8 +97,13 @@ export function useSiteSettings() {
     faviconUrl,
     faviconType,
     business,
+    officeHours,
+    redirects,
+    businessPhoneDisplay,
+    businessPhoneTel,
     businessLogoUrl,
     headerLogoUrl,
+    siteLogoSvg,
     footerBackgroundColor,
     footerTextColor,
     footerLegal,

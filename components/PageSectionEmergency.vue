@@ -1,0 +1,158 @@
+<template>
+  <section
+    :id="section.anchorId || undefined"
+    class="section section--modules emergency"
+    :class="sectionPaddingClasses"
+  >
+    <div class="wrapper">
+      <div class="section-modules">
+        <div class="section-module section-module--square emergency__copy">
+          <p class="h5 emergency__label">Emergency</p>
+          <div v-if="titleBlocks.length" class="h2 emergency__title">
+            <SanityContent :blocks="titleBlocks" />
+          </div>
+          <h2 v-else class="h2 emergency__title">{{ titleText }}</h2>
+
+          <p v-if="intro" class="emergency__intro">{{ intro }}</p>
+          <p v-if="body" class="emergency__body">{{ body }}</p>
+
+          <ul v-if="items.length" class="emergency__list">
+            <li v-for="item in items" :key="item">{{ item }}</li>
+          </ul>
+        </div>
+
+        <div class="section-module section-module--square emergency__aside">
+          <p v-if="closing" class="emergency__closing">{{ closing }}</p>
+          <a class="button button--submit emergency__cta" :href="`tel:${telephoneDigits}`">
+            {{ ctaLabel }}
+          </a>
+          <a v-if="telephoneDisplay" class="emergency__phone" :href="`tel:${telephoneDigits}`">
+            {{ telephoneDisplay }}
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</template>
+
+<script setup>
+const props = defineProps({
+  section: { type: Object, required: true },
+})
+
+const sectionPaddingClasses = useSectionPaddingClasses(() => props.section)
+const { business } = useSiteSettings()
+
+const titleBlocks = computed(() => props.section?.emergencyTitle || [])
+const titleText = computed(() => (
+  props.section?.emergencyTitleText?.trim()
+  || 'Emergency Tree Work & Fallen Tree Clearance'
+))
+const intro = computed(() => props.section?.emergencyIntro?.trim() || '')
+const body = computed(() => props.section?.emergencyBody?.trim() || '')
+const closing = computed(() => props.section?.emergencyClosing?.trim() || '')
+const ctaLabel = computed(() => (
+  props.section?.emergencyCtaLabel?.trim() || 'Call for Emergency Assistance'
+))
+
+const items = computed(() => {
+  const source = props.section?.emergencyItems || []
+  return source
+    .map((item) => (typeof item === 'string' ? item : item?.text || item?.title || ''))
+    .map((item) => item.trim())
+    .filter(Boolean)
+})
+
+const telephone = computed(() => business.value?.telephone?.trim() || '07534984735')
+const telephoneDigits = computed(() => telephone.value.replace(/[^\d+]/g, ''))
+const telephoneDisplay = computed(() => {
+  const digits = telephone.value.replace(/\D/g, '')
+  if (digits.length === 11 && digits.startsWith('07')) {
+    return `${digits.slice(0, 5)} ${digits.slice(5)}`
+  }
+  return telephone.value
+})
+</script>
+
+<style scoped>
+.emergency {
+  background: var(--color-paper);
+  color: var(--color-earth);
+}
+
+.emergency__copy,
+.emergency__aside {
+  overflow: auto;
+}
+
+.emergency__aside {
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.emergency__label {
+  margin: 0;
+  color: var(--color-earth);
+}
+
+.emergency__title {
+  color: var(--color-earth);
+}
+
+.emergency__title :deep(*) {
+  color: inherit;
+}
+
+.emergency__intro,
+.emergency__body,
+.emergency__closing {
+  margin: 0;
+  max-width: 36rem;
+  color: var(--color-earth);
+  font-family: var(--font-ui);
+  font-size: var(--body-size);
+  line-height: var(--body-leading);
+}
+
+.emergency__intro {
+  font-weight: 500;
+}
+
+.emergency__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.emergency__list li {
+  position: relative;
+  padding-left: 1.1em;
+  color: var(--color-earth);
+  font-family: var(--font-mono);
+  font-size: var(--h6-size);
+  line-height: var(--h6-leading);
+}
+
+.emergency__list li::before {
+  content: '•';
+  position: absolute;
+  left: 0;
+  color: var(--color-earth);
+}
+
+.emergency__cta {
+  width: auto;
+  min-width: min(100%, 280px);
+}
+
+.emergency__phone {
+  color: var(--color-earth);
+  font-family: var(--font-ui);
+  font-size: var(--body-size);
+  line-height: var(--body-leading);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+</style>

@@ -6,14 +6,14 @@ export function plainTextFromBlocks(blocks) {
     .trim()
 }
 
-export function textBlocks(text, key = 'block') {
+export function textBlocks(text, key = 'block', style = 'normal') {
   if (!text) return []
   return String(text)
     .split('\n\n')
     .map((paragraph, index) => ({
       _type: 'block',
       _key: `${key}-${index}`,
-      style: 'normal',
+      style,
       markDefs: [],
       children: [
         {

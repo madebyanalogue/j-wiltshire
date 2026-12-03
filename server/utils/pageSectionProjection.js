@@ -39,9 +39,16 @@ export function pageSectionProjection() {
     sectionType,
     anchorId,
     borderTop,
+    sectionPaddingTop,
+    sectionPaddingBottom,
     heroEyebrow,
+    heroLayout,
     heroTitle[] ${portableTextProjection},
     heroDescription[] ${portableTextProjection},
+    heroBackgroundImage ${imageProjection},
+    heroImagePosition,
+    heroBackgroundColor,
+    heroTextColor,
     heroIdentifiers,
     heroLinks[] {
       _key,
@@ -51,13 +58,38 @@ export function pageSectionProjection() {
       page-> { slug { current } }
     },
     servicesTitle[] ${portableTextProjection},
+    servicesTitleStyle,
     servicesIntro[] ${portableTextProjection},
+    servicesLinks[] {
+      _key,
+      type,
+      linkTitle,
+      url,
+      style,
+      page-> { slug { current } }
+    },
+    servicesImage ${imageProjection},
+    servicesIdentifiers[] {
+      _key,
+      label,
+      icon ${imageProjection}
+    },
     servicesItems[] {
       _key,
       title,
       description
     },
+    servicesListTitle[] ${portableTextProjection},
+    servicesListLayout,
+    servicesListImage ${imageProjection},
+    servicesListItems[] {
+      _key,
+      title,
+      description
+    },
+    servicesListOtherServices,
     textAndImageTitle[] ${portableTextProjection},
+    textAndImageTitleStyle,
     textAndImageDescription[] ${portableTextProjection},
     textAndImageReverseOrder,
     textAndImageImage ${imageProjection},
@@ -79,11 +111,26 @@ export function pageSectionProjection() {
       latitude,
       longitude
     },
+    testimonialTitle[] ${portableTextProjection},
+    testimonialBackgroundImage ${imageProjection},
+    testimonialRating,
+    testimonialReviewCount,
+    testimonialSourceLabel,
+    testimonialSourceUrl,
     testimonialItems[] {
       _key,
       quote,
       cite
     },
+    emergencyTitle[] ${portableTextProjection},
+    emergencyIntro,
+    emergencyBody,
+    emergencyItems[] {
+      _key,
+      text
+    },
+    emergencyClosing,
+    emergencyCtaLabel,
     ctaTitle[] ${portableTextProjection},
     ctaDescription[] ${portableTextProjection},
     ctaBackgroundColor,

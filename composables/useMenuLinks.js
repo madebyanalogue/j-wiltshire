@@ -9,10 +9,10 @@ export function isMenuSpacer(item) {
 }
 
 export function scrollToHash(hash, { smooth = true } = {}) {
-  if (!import.meta.client || !hash) return
+  if (!import.meta.client || !hash) return false
   const id = hash.startsWith('#') ? hash.slice(1) : hash
   const element = document.getElementById(id)
-  if (!element) return
+  if (!element) return false
 
   const headerHeight = Number.parseInt(
     getComputedStyle(document.documentElement).getPropertyValue('--header-height'),
@@ -21,10 +21,18 @@ export function scrollToHash(hash, { smooth = true } = {}) {
 
   const top = element.getBoundingClientRect().top + window.scrollY - headerHeight
   window.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' })
+  return true
+}
+
+function hrefPath(href) {
+  if (!href) return ''
+  if (href.startsWith('#')) return ''
+  return href.slice(0, href.indexOf('#')) || '/'
 }
 
 export function useMenuLinks() {
   const route = useRoute()
+  const router = useRouter()
   const { whatsappUrl } = useSiteSettings()
 
   function getMenuItemUrl(item) {
@@ -35,19 +43,35 @@ export function useMenuLinks() {
   function isSamePageHref(href) {
     if (!href) return false
     if (href.startsWith('#')) return true
-    const [path] = href.split('#')
-    return path === '' || path === '/' || path === route.path
+    const path = hrefPath(href)
+    return path === route.path || (path === '/' && route.path === '/')
   }
 
-  function onMenuClick(event, href) {
-    if (!href) return
-    if (href.includes('#')) {
-      const hash = href.slice(href.indexOf('#'))
-      if (isSamePageHref(href) || route.path === '/') {
-        event.preventDefault()
-        scrollToHash(hash)
+  async function onMenuClick(event, href) {
+    if (!href?.includes('#')) return
+
+    const hash = href.slice(href.indexOf('#'))
+    const path = hrefPath(href) || '/'
+
+    // Already on the target page — smooth-scroll to the section.
+    if (route.path === path) {
+      event.preventDefault()
+      scrollToHash(hash)
+      if (route.hash !== hash) {
+        history.replaceState(null, '', `${path}${hash}`)
       }
+      return
     }
+
+    // Coming from another page — go home (or the linked path), then scroll.
+    event.preventDefault()
+    await router.push({ path, hash })
+    await nextTick()
+    requestAnimationFrame(() => {
+      scrollToHash(hash, { smooth: false })
+      // Retry once in case the section mounts after navigation.
+      setTimeout(() => scrollToHash(hash, { smooth: false }), 80)
+    })
   }
 
   return {

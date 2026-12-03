@@ -44,6 +44,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 })(window,document,'script','dataLayer','${gtmId}');`
   return {
     script: [{ key: 'gtm', type: 'text/javascript', innerHTML: gtmScript }],
+    noscript: [{
+      key: 'gtm-noscript',
+      tagPosition: 'bodyOpen',
+      innerHTML: `<iframe src="https://www.googletagmanager.com/ns.html?id=${gtmId}" height="0" width="0" style="display:none;visibility:hidden"></iframe>`,
+    }],
   }
 })
 

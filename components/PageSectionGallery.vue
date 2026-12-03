@@ -1,5 +1,5 @@
 <template>
-  <section :id="section.anchorId || 'gallery'" class="section">
+  <section :id="section.anchorId || undefined" class="section gallery-section" :class="sectionPaddingClasses">
     <div class="wrapper gallery">
       <div v-if="section.galleryTitle?.length || section.galleryIntro?.length" class="gallery__intro">
         <div v-if="section.galleryTitle?.length" class="h2">
@@ -101,6 +101,8 @@ const props = defineProps({
   section: { type: Object, required: true },
 })
 
+const sectionPaddingClasses = useSectionPaddingClasses(() => props.section)
+
 const lightboxIndex = ref(-1)
 
 const columns = computed(() => {
@@ -167,14 +169,28 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+.gallery-section {
+  background: var(--color-text);
+  color: var(--color-white);
+}
+
+.gallery-section :deep(.h2) {
+  color: var(--color-white);
+}
+
+.gallery-section :deep(.subdued),
+.gallery-section :deep(.subdued *) {
+  color: color-mix(in srgb, var(--color-white) 78%, transparent);
+}
+
 .gallery {
   display: grid;
-  gap: 28px;
+  gap: clamp(30px, 5vw, 90px);
 }
 
 .gallery__intro {
   display: grid;
-  gap: 12px;
+  gap: var(--gap-lg);
   max-width: 720px;
 }
 
@@ -213,12 +229,12 @@ onBeforeUnmount(() => {
   display: block;
   width: 100%;
   aspect-ratio: 4 / 3;
-  border: 0;
-  border-radius: 18px;
+  border: 1px solid color-mix(in srgb, var(--color-white) 16%, transparent);
+  border-radius: 3px;
   overflow: hidden;
   padding: 0;
   cursor: zoom-in;
-  background: var(--cream);
+  background: color-mix(in srgb, var(--color-white) 8%, transparent);
 }
 
 .gallery__button img {
@@ -235,19 +251,12 @@ onBeforeUnmount(() => {
 
 .gallery__placeholder {
   cursor: default;
-  background:
-    linear-gradient(
-      145deg,
-      color-mix(in srgb, var(--moss) 55%, var(--cream)),
-      color-mix(in srgb, var(--canopy) 70%, var(--bark))
-    );
-  background-size: 160% 160%;
-  background-position: var(--placeholder-shift) center;
+  background: color-mix(in srgb, var(--color-white) 8%, transparent);
 }
 
 .gallery__caption {
   font-size: 0.88rem;
-  opacity: 0.82;
+  color: color-mix(in srgb, var(--color-white) 82%, transparent);
 }
 
 .gallery-lightbox {
@@ -257,8 +266,8 @@ onBeforeUnmount(() => {
   display: grid;
   place-items: center;
   padding: 24px;
-  background: color-mix(in srgb, var(--canopy) 88%, transparent);
-  color: var(--paper);
+  background: color-mix(in srgb, var(--color-text) 88%, transparent);
+  color: var(--color-white);
 }
 
 .gallery-lightbox__figure {
@@ -272,7 +281,7 @@ onBeforeUnmount(() => {
 .gallery-lightbox__figure img {
   max-width: 100%;
   max-height: calc(90dvh - 48px);
-  border-radius: 12px;
+  border-radius: 3px;
   object-fit: contain;
 }
 
@@ -280,7 +289,7 @@ onBeforeUnmount(() => {
 .gallery-lightbox__nav {
   position: absolute;
   border: 0;
-  background: color-mix(in srgb, var(--paper) 12%, transparent);
+  background: color-mix(in srgb, var(--color-white) 12%, transparent);
   color: inherit;
   cursor: pointer;
 }
@@ -289,8 +298,8 @@ onBeforeUnmount(() => {
   top: 18px;
   right: 18px;
   padding: 10px 14px;
-  border-radius: 999px;
-  font-weight: 600;
+  border-radius: 3px;
+  font-weight: 400;
 }
 
 .gallery-lightbox__nav {
@@ -298,7 +307,7 @@ onBeforeUnmount(() => {
   transform: translateY(-50%);
   width: 48px;
   height: 48px;
-  border-radius: 999px;
+  border-radius: 3px;
   font-size: 1.8rem;
   line-height: 1;
 }

@@ -1,5 +1,18 @@
 import { getSanityClient, isSanityConfigured } from '~/utils/sanity'
-import { getDefaultSiteSettings } from '~/utils/defaultContent'
+import { ensureEmergencyNavItem, getDefaultSiteSettings } from '~/utils/defaultContent'
+
+function withEmergencyNav(settings) {
+  if (!settings) return settings
+  return {
+    ...settings,
+    mainMenu: settings.mainMenu
+      ? { ...settings.mainMenu, items: ensureEmergencyNavItem(settings.mainMenu.items) }
+      : settings.mainMenu,
+    footerMenu: settings.footerMenu
+      ? { ...settings.footerMenu, items: ensureEmergencyNavItem(settings.footerMenu.items) }
+      : settings.footerMenu,
+  }
+}
 
 const portableTextProjection = `{
   _type,
@@ -57,6 +70,7 @@ export default defineEventHandler(async () => {
         legalName,
         description,
         logo { asset-> { _id, url, _ref } },
+        logoSvg,
         telephone,
         email,
         address {
@@ -72,6 +86,14 @@ export default defineEventHandler(async () => {
         sameAs,
         companyNumber
       },
+      officeHours {
+        schedule[] {
+          day,
+          open,
+          close,
+          closed
+        }
+      },
       favicon {
         asset-> { _id, url, _ref, extension }
       },
@@ -79,6 +101,11 @@ export default defineEventHandler(async () => {
       googleTagManagerId,
       metaPixelId,
       hotjarSiteId,
+      redirects[] {
+        from,
+        to,
+        enabled
+      },
       mainMenu-> ${menuProjection},
       footerMenu-> ${menuProjection},
       footerLegal[] ${portableTextProjection},
@@ -90,7 +117,7 @@ export default defineEventHandler(async () => {
       }
     }`)
 
-    return settings || getDefaultSiteSettings()
+    return withEmergencyNav(settings || getDefaultSiteSettings())
   } catch (error) {
     console.error('Failed to load site settings', error)
     return getDefaultSiteSettings()

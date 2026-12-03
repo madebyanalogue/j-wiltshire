@@ -51,8 +51,9 @@ export default defineNuxtConfig({
     preset: process.env.VERCEL ? 'vercel' : 'node-server',
     compressPublicAssets: true,
     routeRules: {
-      '/home': { redirect: { to: '/', statusCode: 301 } },
-      '/home/': { redirect: { to: '/', statusCode: 301 } },
+      // /home → / is handled in server/middleware/redirects.js.
+      // Do not put it here: Nitro's Vercel preset creates home.func for the
+      // redirect, then fails with EEXIST when symlinking __fallback.func → home.func.
       '/ui-kit': {
         headers: {
           'X-Robots-Tag': 'noindex, nofollow',

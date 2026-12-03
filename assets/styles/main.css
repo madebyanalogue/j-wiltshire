@@ -29,7 +29,7 @@
   --color-border: color-mix(in srgb, var(--color-earth) 16%, transparent);
   --color-muted: color-mix(in srgb, var(--color-earth) 68%, transparent);
 
-  --background-color: var(--color-paper);
+  --background-color: var(--color-white);
   --text-color: var(--color-text);
   --border-colour: var(--color-border);
 
@@ -490,10 +490,11 @@ textarea {
 
 .button--submit {
   width: 100%;
-  min-height: 62px;
+  min-height: 66px;
   background: var(--color-earth);
   border-color: var(--color-earth);
   color: var(--color-highlight);
+  font-size: calc(var(--button-size) + 1px);
 }
 
 .button--submit:hover {
@@ -525,7 +526,7 @@ textarea {
   padding: var(--form-input-padding);
   background: var(--form-field-bg);
   color: var(--color-earth);
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: var(--form-label-size);
   line-height: 1.4;
   outline: none;

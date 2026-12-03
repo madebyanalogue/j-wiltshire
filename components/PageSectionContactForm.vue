@@ -80,7 +80,7 @@
                 :name="field.name"
                 :autocomplete="field.autocomplete"
                 :required="field.required"
-                rows="5"
+                rows="6"
               />
               <input
                 v-else
@@ -285,7 +285,7 @@ async function handleSubmit() {
   padding: var(--form-input-padding);
   background: var(--form-field-bg);
   color: var(--color-earth);
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: var(--form-label-size);
   line-height: 1.4;
 }
@@ -305,14 +305,14 @@ async function handleSubmit() {
 }
 
 .contact__field textarea {
-  min-height: 160px;
+  min-height: 188px;
   padding-top: 18px;
   padding-bottom: 18px;
   resize: vertical;
 }
 
 .contact__submit {
-  color: var(--color-white);
+  color: var(--color-highlight);
 }
 
 .contact__honeypot {

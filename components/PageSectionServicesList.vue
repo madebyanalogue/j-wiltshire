@@ -95,6 +95,7 @@ const items = computed(() => {
   color: var(--color-highlight);
   text-decoration: none;
   transition: opacity 160ms ease;
+  line-height: 1.55;
 }
 
 a.services-list__name:hover {

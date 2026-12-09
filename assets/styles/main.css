@@ -327,13 +327,6 @@ textarea {
 }
 
 /* Framed sections: height comes from modules, not padding tokens */
-.section--modules {
-  --section-pad-top: 0;
-  --section-pad-bottom: 0;
-  padding-top: 0;
-  padding-bottom: 0;
-}
-
 /* Section modules: wrapper width → two 1×1 squares, or one 2×1 band */
 .section-modules {
   display: grid;
@@ -472,9 +465,9 @@ textarea {
   min-height: 0;
   padding: 0.9em 1.6em 0.8em;
   border-radius: var(--button-radius);
-  border: 1px solid color-mix(in srgb, var(--color-forest) 22%, transparent);
-  background: var(--color-white);
-  color: var(--color-forest);
+  border: 1px solid var(--color-forest);
+  background: var(--color-forest);
+  color: var(--color-highlight);
   font-family: var(--button-font);
   font-size: var(--button-size);
   font-weight: var(--button-weight);

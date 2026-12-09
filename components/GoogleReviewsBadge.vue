@@ -54,11 +54,7 @@
 <script setup>
 const DEFAULT_MAPS_URL = 'https://www.google.com/maps/place/J+Wiltshire+Tree+Care+Ltd/@53.742958,-1.2846819,17z/data=!4m6!3m5!1s0x4879599b471d3f2b:0xf01e58438936cd89!8m2!3d53.742958!4d-1.2846819!16s%2Fg%2F11lgdwz_kt'
 
-const props = defineProps({
-  rating: { type: Number, default: null },
-  reviewCount: { type: Number, default: null },
-  sourceUrl: { type: String, default: '' },
-})
+const { googleReviews: settingsReviews } = useSiteSettings()
 
 const { data: googleReviews } = await useFetch('/api/google-reviews', {
   key: 'google-reviews-badge',
@@ -66,19 +62,13 @@ const { data: googleReviews } = await useFetch('/api/google-reviews', {
     live: false,
     rating: null,
     reviewCount: null,
-    url: DEFAULT_MAPS_URL,
+    url: '',
   }),
 })
 
-const fallbackRating = computed(() => {
-  const value = Number(props.rating)
-  return Number.isFinite(value) ? value : 5
-})
-
-const fallbackReviewCount = computed(() => {
-  const value = Number(props.reviewCount)
-  return Number.isFinite(value) && value > 0 ? Math.round(value) : 25
-})
+const fallbackRating = computed(() => settingsReviews.value.rating)
+const fallbackReviewCount = computed(() => settingsReviews.value.reviewCount)
+const fallbackUrl = computed(() => settingsReviews.value.url || DEFAULT_MAPS_URL)
 
 const displayRating = computed(() => {
   const raw = googleReviews.value?.rating
@@ -106,11 +96,12 @@ const reviewCountText = computed(() => {
   return displayReviewCount.value.toLocaleString('en-GB')
 })
 
-const badgeUrl = computed(() => (
-  googleReviews.value?.url
-  || props.sourceUrl?.trim()
-  || DEFAULT_MAPS_URL
-))
+const badgeUrl = computed(() => {
+  if (googleReviews.value?.live && googleReviews.value?.url?.trim()) {
+    return googleReviews.value.url.trim()
+  }
+  return fallbackUrl.value
+})
 
 const badgeAriaLabel = computed(() => (
   `J Wiltshire Tree Care Ltd Google Reviews, ${ratingText.value} stars from ${reviewCountText.value} reviews`

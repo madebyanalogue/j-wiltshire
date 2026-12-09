@@ -86,6 +86,11 @@ export default defineEventHandler(async () => {
         sameAs,
         companyNumber
       },
+      googleReviews {
+        rating,
+        reviewCount,
+        url
+      },
       officeHours {
         schedule[] {
           day,

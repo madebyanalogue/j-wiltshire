@@ -54,6 +54,16 @@ export function useSiteSettings() {
   const officeHours = computed(() => settings.value?.officeHours?.schedule?.length
     ? settings.value.officeHours
     : DEFAULT_OFFICE_HOURS)
+  const googleReviews = computed(() => {
+    const value = settings.value?.googleReviews || {}
+    const rating = Number(value.rating)
+    const reviewCount = Number(value.reviewCount)
+    return {
+      rating: Number.isFinite(rating) ? rating : 5,
+      reviewCount: Number.isFinite(reviewCount) && reviewCount > 0 ? Math.round(reviewCount) : 25,
+      url: value.url?.trim() || '',
+    }
+  })
   const redirects = computed(() => (settings.value?.redirects || []).filter((item) => item?.enabled !== false && item?.from && item?.to))
   const businessPhoneDisplay = computed(() => formatPhoneDisplay(business.value?.telephone))
   const businessPhoneTel = computed(() => phoneTelHref(business.value?.telephone))
@@ -98,6 +108,7 @@ export function useSiteSettings() {
     faviconType,
     business,
     officeHours,
+    googleReviews,
     redirects,
     businessPhoneDisplay,
     businessPhoneTel,

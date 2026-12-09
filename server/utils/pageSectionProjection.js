@@ -74,6 +74,7 @@ export function pageSectionProjection() {
       alt,
       image ${imageProjection}
     },
+    servicesAutoRotate,
     servicesIdentifiers[] {
       _key,
       label,
@@ -111,6 +112,7 @@ export function pageSectionProjection() {
     coverageTitle[] ${portableTextProjection},
     coverageIntro[] ${portableTextProjection},
     coverageOutlinePadding,
+    coverageBackgroundImage ${imageProjection},
     coverageLocations[] {
       _key,
       name,
@@ -120,19 +122,13 @@ export function pageSectionProjection() {
     testimonialLayout,
     testimonialTitle[] ${portableTextProjection},
     testimonialBackgroundImage ${imageProjection},
-    testimonialRating,
-    testimonialReviewCount,
-    testimonialSourceLabel,
-    testimonialSourceUrl,
     testimonialItems[] {
       _key,
       quote,
       cite
     },
     googleReviewsText,
-    googleReviewsRating,
-    googleReviewsReviewCount,
-    googleReviewsUrl,
+    hoursShowGoogleReviews,
     emergencyTitle[] ${portableTextProjection},
     emergencyIntro,
     emergencyBody,

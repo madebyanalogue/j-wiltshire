@@ -6,56 +6,41 @@
     :class="sectionPaddingClasses"
   >
     <div class="wrapper gallery">
-      <div class="gallery__layout">
-        <div class="gallery__side gallery__side--left">
-          <div v-if="sectionTitleBlocks.length" class="gallery__section-title h3">
-            <SanityContent :blocks="sectionTitleBlocks" />
-          </div>
-          <p v-else-if="sectionTitleText" class="gallery__section-title h3">
-            {{ sectionTitleText }}
-          </p>
+      <div v-if="sectionTitleBlocks.length || sectionTitleText" class="gallery__heading">
+        <div v-if="sectionTitleBlocks.length" class="gallery__section-title h3">
+          <SanityContent :blocks="sectionTitleBlocks" />
         </div>
+        <p v-else class="gallery__section-title h3">
+          {{ sectionTitleText }}
+        </p>
+      </div>
 
-        <div class="gallery__stage">
-          <div class="gallery__images" aria-live="polite">
+      <div
+        ref="trackEl"
+        class="gallery__track"
+        :class="{ 'is-dragging': isDragging }"
+        aria-label="Gallery"
+        @pointerdown="onPointerDown"
+        @wheel="onWheel"
+      >
+        <article
+          v-for="(item, index) in items"
+          :key="item._key"
+          class="gallery__card"
+          :style="cardStyle(index)"
+        >
+          <div class="gallery__frame">
             <img
-              v-if="activeItem"
               class="gallery__media"
-              :src="activeItem.src"
-              :alt="activeItem.alt || activeItem.caption || ''"
+              :src="item.src"
+              :alt="item.alt || item.caption || ''"
               draggable="false"
             >
           </div>
-
-          <div v-if="items.length > 1" class="gallery__nav">
-            <button
-              type="button"
-              class="gallery__arrow gallery__arrow--prev"
-              aria-label="Previous image"
-              @click="prev"
-            >
-              <svg class="gallery__arrow-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none">
-                <path d="M20 12H4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-                <path d="M10 6 4 12l6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </button>
-            <button
-              type="button"
-              class="gallery__arrow gallery__arrow--next"
-              aria-label="Next image"
-              @click="next"
-            >
-              <svg class="gallery__arrow-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none">
-                <path d="M4 12h16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-                <path d="m14 6 6 6-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </button>
-          </div>
-        </div>
-
-        <div class="gallery__side gallery__side--right">
-          <p class="gallery__item-title h3">{{ activeCaption }}</p>
-        </div>
+          <p v-if="item.caption || item.alt" class="mono gallery__caption">
+            {{ item.caption || item.alt }}
+          </p>
+        </article>
       </div>
     </div>
   </section>
@@ -65,13 +50,37 @@
 import { plainTextFromBlocks } from '~/utils/portableText'
 import { resolveSanityAssetUrl } from '~/utils/sanity'
 
+/** Frame sizes in gallery cells (same scale as before). */
+const SIZES = [
+  { cols: 16, rows: 11 },
+  { cols: 14, rows: 18 },
+  { cols: 16, rows: 12 },
+  { cols: 12, rows: 16 },
+  { cols: 18, rows: 12 },
+  { cols: 12, rows: 14 },
+  { cols: 14, rows: 10 },
+  { cols: 12, rows: 16 },
+  { cols: 14, rows: 12 },
+]
+
 const props = defineProps({
   section: { type: Object, required: true },
 })
 
 const sectionPaddingClasses = useSectionPaddingClasses(() => props.section)
 
-const activeIndex = ref(0)
+const trackEl = ref(null)
+const isDragging = ref(false)
+
+const FRICTION = 0.965
+const MIN_VELOCITY = 0.35
+const MAX_VELOCITY = 110
+const FLICK_BOOST = 1.35
+
+let dragOrigin = null
+let velocity = 0
+let moveSamples = []
+let inertiaFrame = 0
 
 const items = computed(() => {
   const source = props.section?.galleryItems || []
@@ -88,173 +97,228 @@ const items = computed(() => {
 const sectionTitleBlocks = computed(() => props.section?.galleryTitle || [])
 const sectionTitleText = computed(() => plainTextFromBlocks(sectionTitleBlocks.value))
 
-const activeItem = computed(() => items.value[activeIndex.value] || items.value[0] || null)
-
-const activeCaption = computed(() => (
-  activeItem.value?.caption
-  || activeItem.value?.alt
-  || ''
-))
-
-function prev() {
-  const total = items.value.length
-  if (!total) return
-  activeIndex.value = (activeIndex.value - 1 + total) % total
+function sizeFor(index) {
+  return SIZES[index % SIZES.length]
 }
 
-function next() {
-  const total = items.value.length
-  if (!total) return
-  activeIndex.value = (activeIndex.value + 1) % total
+function cardStyle(index) {
+  const size = sizeFor(index)
+  return {
+    width: `calc(var(--gallery-cell) * ${size.cols})`,
+    '--gallery-frame-h': `calc(var(--gallery-cell) * ${size.rows})`,
+  }
 }
 
-watch(items, (list) => {
-  if (activeIndex.value >= list.length) activeIndex.value = Math.max(0, list.length - 1)
+function stopInertia() {
+  if (!inertiaFrame) return
+  cancelAnimationFrame(inertiaFrame)
+  inertiaFrame = 0
+}
+
+function clampVelocity(value) {
+  return Math.max(-MAX_VELOCITY, Math.min(MAX_VELOCITY, value))
+}
+
+function releaseVelocity() {
+  const now = performance.now()
+  const recent = moveSamples.filter((sample) => now - sample.time <= 100)
+  if (recent.length < 2) return 0
+
+  const first = recent[0]
+  const last = recent[recent.length - 1]
+  const dt = Math.max(last.time - first.time, 1)
+  const dx = last.x - first.x
+  return clampVelocity((-(dx / dt) * 16) * FLICK_BOOST)
+}
+
+function startInertia(initialVelocity) {
+  stopInertia()
+  velocity = clampVelocity(initialVelocity)
+  if (Math.abs(velocity) < MIN_VELOCITY) {
+    velocity = 0
+    return
+  }
+
+  const step = () => {
+    const track = trackEl.value
+    if (!track || Math.abs(velocity) < MIN_VELOCITY) {
+      velocity = 0
+      inertiaFrame = 0
+      return
+    }
+
+    track.scrollLeft += velocity
+    velocity *= FRICTION
+
+    const maxScroll = track.scrollWidth - track.clientWidth
+    if (track.scrollLeft <= 0 || track.scrollLeft >= maxScroll) {
+      track.scrollLeft = Math.max(0, Math.min(maxScroll, track.scrollLeft))
+      velocity = 0
+      inertiaFrame = 0
+      return
+    }
+
+    inertiaFrame = requestAnimationFrame(step)
+  }
+
+  inertiaFrame = requestAnimationFrame(step)
+}
+
+function onWheel(event) {
+  const track = trackEl.value
+  if (!track) return
+  if (!event.deltaX) return
+
+  event.preventDefault()
+  stopInertia()
+  startInertia(event.deltaX * 0.55)
+}
+
+function onPointerDown(event) {
+  if (event.button != null && event.button !== 0) return
+  // Native touch scrolling already has flick inertia.
+  if (event.pointerType === 'touch') return
+
+  const track = trackEl.value
+  if (!track) return
+
+  if (event.target instanceof HTMLElement && event.target.closest('a, button')) return
+
+  stopInertia()
+  isDragging.value = true
+  velocity = 0
+  moveSamples = [{ x: event.clientX, time: performance.now() }]
+  dragOrigin = {
+    startX: event.clientX,
+    scrollLeft: track.scrollLeft,
+  }
+
+  track.setPointerCapture?.(event.pointerId)
+  window.addEventListener('pointermove', onPointerMove)
+  window.addEventListener('pointerup', onPointerUp)
+  window.addEventListener('pointercancel', onPointerUp)
+}
+
+function onPointerMove(event) {
+  if (!dragOrigin || !trackEl.value) return
+
+  const now = performance.now()
+  moveSamples.push({ x: event.clientX, time: now })
+  moveSamples = moveSamples.filter((sample) => now - sample.time <= 120)
+
+  const delta = event.clientX - dragOrigin.startX
+  trackEl.value.scrollLeft = dragOrigin.scrollLeft - delta
+}
+
+function onPointerUp() {
+  const flick = releaseVelocity()
+  isDragging.value = false
+  dragOrigin = null
+  moveSamples = []
+  window.removeEventListener('pointermove', onPointerMove)
+  window.removeEventListener('pointerup', onPointerUp)
+  window.removeEventListener('pointercancel', onPointerUp)
+  startInertia(flick)
+}
+
+onBeforeUnmount(() => {
+  stopInertia()
+  onPointerUp()
 })
 </script>
 
 <style scoped>
 .gallery-section {
   position: relative;
-  background: var(--color-forest);
-  color: var(--color-paper);
+  overflow: visible;
+  background: var(--color-paper);
+  color: var(--color-earth);
 }
 
 .gallery {
-  min-height: min(100vh, 920px);
+  --gallery-cell: calc(var(--unit) * 2);
   display: grid;
-  align-items: center;
-  padding-block: clamp(48px, 6vw, 96px);
+  gap: clamp(28px, 4vw, 48px);
+  padding-block: clamp(32px, 4vw, 64px);
+  overflow: visible;
 }
 
-.gallery__layout {
-  display: grid;
-  grid-template-columns: minmax(16rem, 1fr) minmax(280px, 480px) minmax(16rem, 1fr);
-  align-items: center;
-  gap: clamp(28px, 4vw, 72px);
-}
-
-.gallery__side--left {
-  justify-self: start;
-  text-align: left;
-  width: 100%;
-}
-
-.gallery__side--right {
-  justify-self: end;
-  text-align: right;
-  width: 100%;
-}
-
-.gallery__section-title,
-.gallery__item-title {
-  margin: 0;
+.gallery__heading {
+  position: relative;
+  z-index: 2;
   max-width: 22rem;
-  color: var(--color-paper);
+  margin-bottom: clamp(28px, 5vw, 72px);
+}
+
+.gallery__section-title {
+  margin: 0;
+  color: var(--color-earth);
 }
 
 .gallery__section-title :deep(*) {
   color: inherit;
 }
 
-.gallery__side--right .gallery__item-title {
-  margin-left: auto;
+.gallery__track {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--gallery-cell) * 2);
+  width: 100vw;
+  max-width: 100vw;
+  margin-left: calc(50% - 50vw);
+  padding-left: max(var(--wrapper-padding), calc((100vw - var(--wrapper-max-width)) / 2 + var(--wrapper-padding)));
+  padding-right: max(var(--wrapper-padding), calc((100vw - var(--wrapper-max-width)) / 2 + var(--wrapper-padding)));
+  padding-bottom: calc(var(--gallery-cell) * 1);
+  overflow-x: auto;
+  overflow-y: visible;
+  cursor: grab;
+  touch-action: pan-x;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  user-select: none;
 }
 
-.gallery__stage {
-  display: grid;
-  grid-template-rows: 1fr auto;
-  gap: 28px;
-  justify-items: center;
-  width: 100%;
-  min-height: min(70vh, 680px);
+.gallery__track::-webkit-scrollbar {
+  display: none;
 }
 
-.gallery__images {
-  position: relative;
-  width: 100%;
-  height: min(70vh, 600px);
+.gallery__track.is-dragging {
+  cursor: grabbing;
+  scroll-behavior: auto;
+}
+
+.gallery__card {
   display: grid;
-  place-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--gallery-cell) * 0.35);
+  justify-items: stretch;
+  flex: 0 0 auto;
+  pointer-events: none;
+}
+
+.gallery__frame {
+  width: 100%;
+  height: var(--gallery-frame-h);
+  overflow: hidden;
 }
 
 .gallery__media {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
   object-position: center;
+  pointer-events: none;
 }
 
-.gallery__nav {
-  display: flex;
-  align-items: center;
-  gap: 0;
-}
-
-.gallery__arrow {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 56px;
-  height: 56px;
-  padding: 0;
-  border: 1px solid color-mix(in srgb, var(--color-paper) 35%, transparent);
-  background: transparent;
-  color: var(--color-paper);
-  cursor: pointer;
-}
-
-.gallery__arrow--next {
-  border-left: 0;
-}
-
-.gallery__arrow:hover {
-  opacity: 0.7;
-}
-
-.gallery__arrow-icon {
-  width: 24px;
-  height: 24px;
-}
-
-@media (max-width: 899px) {
-  .gallery {
-    min-height: 0;
-  }
-
-  .gallery__layout {
-    grid-template-columns: 1fr;
-    justify-items: center;
-    gap: 28px;
-  }
-
-  .gallery__side--left,
-  .gallery__side--right {
-    justify-self: center;
-    text-align: center;
-  }
-
-  .gallery__section-title,
-  .gallery__item-title {
-    max-width: 24rem;
-  }
-
-  .gallery__side--right .gallery__item-title {
-    margin-left: 0;
-  }
-
-  .gallery__stage {
-    min-height: 0;
-    width: min(78vw, 420px);
-  }
-
-  .gallery__images {
-    height: min(58vh, 480px);
-  }
-
-  .gallery__side--right {
-    order: 3;
-  }
+.gallery__caption {
+  margin: 0;
+  justify-self: start;
+  width: auto;
+  max-width: 100%;
+  text-align: left;
+  color: var(--color-earth);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
 }
 </style>

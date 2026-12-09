@@ -150,6 +150,11 @@ export function getDefaultSiteSettings() {
       companyNumber: '12587072',
     },
     officeHours: DEFAULT_OFFICE_HOURS,
+    googleReviews: {
+      rating: 5,
+      reviewCount: 25,
+      url: 'https://www.google.com/maps/place/J+Wiltshire+Tree+Care+Ltd/@53.742958,-1.2846819,17z/data=!4m6!3m5!1s0x4879599b471d3f2b:0xf01e58438936cd89!8m2!3d53.742958!4d-1.2846819!16s%2Fg%2F11lgdwz_kt',
+    },
     redirects: [
       { from: '/home', to: '/', enabled: true },
       { from: '/home/', to: '/', enabled: true },
@@ -228,10 +233,6 @@ export function getDefaultHomePage() {
         anchorId: 'testimonials',
         borderTop: true,
         testimonialTitle: textBlocks('What customers say.', 'testimonials-title'),
-        testimonialRating: 5,
-        testimonialReviewCount: 25,
-        testimonialSourceLabel: 'Google',
-        testimonialSourceUrl: 'https://www.google.com/maps/place/J+Wiltshire+Tree+Care+Ltd/@53.742958,-1.2846819,17z/data=!4m6!3m5!1s0x4879599b471d3f2b:0xf01e58438936cd89!8m2!3d53.742958!4d-1.2846819!16s%2Fg%2F11lgdwz_kt',
         testimonialItems: [
           {
             _key: 't1',

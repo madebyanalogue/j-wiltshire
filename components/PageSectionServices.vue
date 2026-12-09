@@ -274,21 +274,57 @@ function parallaxStyle(slide) {
   }
 }
 
-function prevImage() {
+const AUTO_ROTATE_MS = 6000
+let autoRotateTimer = null
+
+const autoRotateEnabled = computed(() => props.section?.servicesAutoRotate !== false)
+
+function clearAutoRotate() {
+  if (!autoRotateTimer) return
+  clearInterval(autoRotateTimer)
+  autoRotateTimer = null
+}
+
+function advance(dir) {
   if (images.value.length < 2) return
-  direction.value = -1
-  position.value -= 1
+  direction.value = dir
+  position.value += dir
+}
+
+function startAutoRotate() {
+  clearAutoRotate()
+  if (!autoRotateEnabled.value || images.value.length < 2) return
+  autoRotateTimer = setInterval(() => {
+    advance(1)
+  }, AUTO_ROTATE_MS)
+}
+
+function prevImage() {
+  advance(-1)
+  startAutoRotate()
 }
 
 function nextImage() {
-  if (images.value.length < 2) return
-  direction.value = 1
-  position.value += 1
+  advance(1)
+  startAutoRotate()
 }
 
 watch(images, () => {
   position.value = 0
   direction.value = 1
+  if (import.meta.client) startAutoRotate()
+})
+
+watch(autoRotateEnabled, () => {
+  if (import.meta.client) startAutoRotate()
+})
+
+onMounted(() => {
+  startAutoRotate()
+})
+
+onBeforeUnmount(() => {
+  clearAutoRotate()
 })
 </script>
 
@@ -405,6 +441,8 @@ watch(images, () => {
 
 .services__media {
   position: relative;
+  z-index: 0;
+  isolation: isolate;
   width: 100%;
   aspect-ratio: 1;
   overflow: hidden;

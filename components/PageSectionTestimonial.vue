@@ -21,11 +21,7 @@
           v-if="!isSplit"
           class="section-module section-module--square testimonials__aside"
         >
-          <GoogleReviewsBadge
-            :rating="section.testimonialRating"
-            :review-count="section.testimonialReviewCount"
-            :source-url="section.testimonialSourceUrl"
-          />
+          <GoogleReviewsBadge />
         </div>
 
         <div class="section-module section-module--square testimonials__main">
@@ -188,7 +184,6 @@ watch(items, (list) => {
   min-height: min(100%, 420px);
   padding: clamp(32px, 4vw, 60px);
   background: var(--color-white);
-  transform: rotate(-1deg);
 }
 
 .testimonials__quote {

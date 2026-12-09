@@ -235,7 +235,7 @@ onBeforeUnmount(() => {
 .header {
   position: fixed;
   inset: 0 0 auto;
-  z-index: 20;
+  z-index: 100;
   color: var(--color-text);
   background: var(--color-white);
   border-bottom: 1px solid var(--border-colour);
@@ -378,7 +378,7 @@ onBeforeUnmount(() => {
 .header__ctas {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 18px;
 }
 
 .header__actions .button {

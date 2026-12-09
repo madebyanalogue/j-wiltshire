@@ -1,9 +1,19 @@
 <template>
   <section
     :id="section.anchorId || undefined"
-    class="section section--modules"
-    :class="sectionPaddingClasses"
+    class="section section--modules coverage-section"
+    :class="[
+      sectionPaddingClasses,
+      { 'coverage-section--has-bg': Boolean(backgroundSrc) },
+    ]"
   >
+    <div
+      v-if="backgroundSrc"
+      class="coverage-section__bg"
+      aria-hidden="true"
+      :style="{ backgroundImage: `url(${backgroundSrc})` }"
+    />
+
     <div class="wrapper">
       <div class="section-modules coverage">
         <div class="section-module section-module--square coverage__copy">
@@ -12,11 +22,11 @@
             <div v-if="section.coverageTitle?.length" class="h2">
               <SanityContent :blocks="section.coverageTitle" />
             </div>
-            <div v-if="section.coverageIntro?.length" class="coverage__description mono">
+            <div v-if="section.coverageIntro?.length" class="coverage__description">
               <SanityContent :blocks="section.coverageIntro" />
             </div>
             <div class="coverage__actions">
-              <a class="button coverage__cta" href="#contact-form">Get a quote</a>
+              <a class="button" href="#contact-form">Get a quote</a>
             </div>
           </div>
         </div>
@@ -32,6 +42,7 @@
 <script setup>
 import { paddedHull, toLatLngPoints } from '~/utils/coverageMap'
 import { CONTEXT_CITIES, COVERAGE_LOCATIONS } from '~/utils/coverageLocations'
+import { resolveSanityAssetUrl } from '~/utils/sanity'
 import { slugify } from '~/utils/slugify'
 
 const props = defineProps({
@@ -41,6 +52,10 @@ const props = defineProps({
 const sectionPaddingClasses = useSectionPaddingClasses(() => props.section)
 
 const eyebrow = computed(() => props.section?.coverageEyebrow?.trim() || '')
+
+const backgroundSrc = computed(() => (
+  resolveSanityAssetUrl(props.section?.coverageBackgroundImage?.asset) || ''
+))
 
 const mapEl = ref(null)
 let map
@@ -148,6 +163,34 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+.coverage-section {
+  position: relative;
+  isolation: isolate;
+}
+
+.coverage-section__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.coverage-section > .wrapper {
+  position: relative;
+  z-index: 1;
+}
+
+.coverage {
+  background: white;
+  border: 1px solid #ddd;
+}
+
+.coverage-section--has-bg .coverage {
+  border: 0;
+}
+
 .coverage__copy {
   justify-content: center;
   align-items: center;
@@ -175,11 +218,6 @@ onBeforeUnmount(() => {
   gap: 30px;
   align-items: center;
   margin-top: 30px;
-}
-
-.coverage__cta {
-  background: #c6f37b;
-  border: none;
 }
 
 .coverage__map-shell {

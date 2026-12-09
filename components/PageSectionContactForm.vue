@@ -6,7 +6,7 @@
   >
     <div class="wrapper">
       <div class="section-modules contact">
-        <aside class="section-module section-module--square contact__aside">
+        <aside class="section-module contact__aside">
           <div class="contact__intro">
             <div v-if="section.contactFormTitle?.length" class="h2 contact__title">
               <SanityContent :blocks="section.contactFormTitle" />
@@ -49,7 +49,7 @@
         </aside>
 
         <form
-          class="section-module section-module--square contact__form"
+          class="section-module contact__form"
           novalidate
           @submit.prevent="handleSubmit"
         >
@@ -195,12 +195,6 @@ async function handleSubmit() {
 .contact__aside {
   justify-content: space-between;
   overflow: auto;
-}
-
-@media (min-width: 900px) {
-  .contact__aside {
-    border-right: 1px solid #ddd;
-  }
 }
 
 .contact__intro {

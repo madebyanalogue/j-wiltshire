@@ -7,11 +7,7 @@
     <div class="wrapper">
       <div class="section-modules">
         <div class="section-module section-module--square google-reviews__badge">
-          <GoogleReviewsBadge
-            :rating="section.googleReviewsRating"
-            :review-count="section.googleReviewsReviewCount"
-            :source-url="section.googleReviewsUrl"
-          />
+          <GoogleReviewsBadge />
         </div>
 
         <div class="section-module section-module--square google-reviews__copy">

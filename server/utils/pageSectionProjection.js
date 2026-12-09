@@ -69,6 +69,11 @@ export function pageSectionProjection() {
       page-> { slug { current } }
     },
     servicesImage ${imageProjection},
+    servicesImages[] {
+      _key,
+      alt,
+      image ${imageProjection}
+    },
     servicesIdentifiers[] {
       _key,
       label,
@@ -102,6 +107,7 @@ export function pageSectionProjection() {
       alt,
       image ${imageProjection}
     },
+    coverageEyebrow,
     coverageTitle[] ${portableTextProjection},
     coverageIntro[] ${portableTextProjection},
     coverageOutlinePadding,
@@ -111,6 +117,7 @@ export function pageSectionProjection() {
       latitude,
       longitude
     },
+    testimonialLayout,
     testimonialTitle[] ${portableTextProjection},
     testimonialBackgroundImage ${imageProjection},
     testimonialRating,
@@ -122,6 +129,10 @@ export function pageSectionProjection() {
       quote,
       cite
     },
+    googleReviewsText,
+    googleReviewsRating,
+    googleReviewsReviewCount,
+    googleReviewsUrl,
     emergencyTitle[] ${portableTextProjection},
     emergencyIntro,
     emergencyBody,
@@ -131,6 +142,7 @@ export function pageSectionProjection() {
     },
     emergencyClosing,
     emergencyCtaLabel,
+    emergencyImage ${imageProjection},
     ctaTitle[] ${portableTextProjection},
     ctaDescription[] ${portableTextProjection},
     ctaBackgroundColor,

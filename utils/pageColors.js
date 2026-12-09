@@ -7,17 +7,17 @@ export const PAGE_TEXT_COLOR_OPTIONS = [
   { value: 'text', label: 'Text' },
 ]
 
-export const DEFAULT_PAGE_COLOR = 'paper'
+export const DEFAULT_PAGE_COLOR = 'white'
 
 export function resolvePageColor(value) {
-  if (value === 'white') return 'white'
+  if (value === 'paper') return 'paper'
   return DEFAULT_PAGE_COLOR
 }
 
 export function pageBackgroundVar(value) {
-  return resolvePageColor(value) === 'white'
-    ? 'var(--color-white)'
-    : 'var(--paper)'
+  return resolvePageColor(value) === 'paper'
+    ? 'var(--paper)'
+    : 'var(--color-white)'
 }
 
 export function resolvePageTextColor() {

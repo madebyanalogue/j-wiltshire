@@ -75,14 +75,47 @@
           </ul>
         </div>
 
-        <div class="services__media">
-          <img
-            v-if="imageSrc"
-            class="services__image"
-            :src="imageSrc"
-            :alt="imageAlt"
+        <div class="services__media" aria-live="polite">
+          <div
+            v-for="slide in visibleSlides"
+            :key="slide.key"
+            class="services__slide"
+            :style="slideStyle(slide)"
           >
-          <div v-else class="services__placeholder" />
+            <img
+              class="services__image"
+              :src="slide.image.src"
+              :alt="slide.image.alt"
+              :style="parallaxStyle(slide)"
+              draggable="false"
+            >
+          </div>
+          <div v-if="!images.length" class="services__placeholder" />
+
+          <div v-if="images.length > 1" class="services__nav">
+            <button
+              type="button"
+              class="services__arrow services__arrow--prev"
+              aria-label="Previous image"
+              @click="prevImage"
+            >
+              <svg class="services__arrow-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none">
+                <path d="M20 12H4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                <path d="M10 6 4 12l6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              class="services__arrow services__arrow--next"
+              aria-label="Next image"
+              @click="nextImage"
+            >
+              <svg class="services__arrow-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none">
+                <path d="M4 12h16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                <path d="m14 6 6 6-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -136,9 +169,9 @@ function isPhoneLink(link) {
 function linkHref(link) {
   if (isPhoneLink(link)) {
     if (link?.url?.startsWith('tel:')) return link.url
-    return telephoneHref.value || getPageOrUrlLinkUrl(link, whatsappUrl)
+    return telephoneHref.value || getPageOrUrlLinkUrl(link, whatsappUrl.value)
   }
-  return getPageOrUrlLinkUrl(link, whatsappUrl)
+  return getPageOrUrlLinkUrl(link, whatsappUrl.value)
 }
 
 function buttonClass(link) {
@@ -172,8 +205,91 @@ const credentials = computed(() => {
     .filter((item) => item.label)
 })
 
-const imageSrc = computed(() => resolveSanityAssetUrl(props.section?.servicesImage?.asset) || '')
-const imageAlt = computed(() => props.section?.servicesImage?.alt?.trim() || 'Tree surgery work')
+const position = ref(0)
+const direction = ref(1)
+const PARALLAX_SHIFT = 18
+
+const images = computed(() => {
+  const source = props.section?.servicesImages || []
+  const fromArray = source
+    .map((item, index) => ({
+      _key: item._key || `services-image-${index}`,
+      src: resolveSanityAssetUrl(item?.image?.asset) || item?.src || '',
+      alt: item?.alt?.trim() || item?.image?.alt?.trim() || 'Tree surgery work',
+    }))
+    .filter((item) => item.src)
+
+  if (fromArray.length) return fromArray
+
+  const legacySrc = resolveSanityAssetUrl(props.section?.servicesImage?.asset) || ''
+  if (!legacySrc) return []
+
+  return [{
+    _key: 'services-image-legacy',
+    src: legacySrc,
+    alt: props.section?.servicesImage?.alt?.trim() || 'Tree surgery work',
+  }]
+})
+
+const visibleSlides = computed(() => {
+  const list = images.value
+  const total = list.length
+  if (!total) return []
+  if (total === 1) {
+    return [{
+      key: '0',
+      virtualIndex: 0,
+      image: list[0],
+    }]
+  }
+
+  return [-1, 0, 1].map((delta) => {
+    const virtualIndex = position.value + delta
+    const imageIndex = ((virtualIndex % total) + total) % total
+    return {
+      key: String(virtualIndex),
+      virtualIndex,
+      image: list[imageIndex],
+    }
+  })
+})
+
+function slideOffset(slide) {
+  return slide.virtualIndex - position.value
+}
+
+function slideStyle(slide) {
+  const offset = slideOffset(slide)
+  const incoming = (direction.value > 0 && offset >= 0) || (direction.value < 0 && offset <= 0)
+  return {
+    transform: `translate3d(${offset * 100}%, 0, 0)`,
+    zIndex: incoming ? 20 - Math.abs(offset) : 10 - Math.abs(offset),
+  }
+}
+
+function parallaxStyle(slide) {
+  const offset = slideOffset(slide)
+  return {
+    transform: `translate3d(${offset * -PARALLAX_SHIFT}%, 0, 0) scale(1.15)`,
+  }
+}
+
+function prevImage() {
+  if (images.value.length < 2) return
+  direction.value = -1
+  position.value -= 1
+}
+
+function nextImage() {
+  if (images.value.length < 2) return
+  direction.value = 1
+  position.value += 1
+}
+
+watch(images, () => {
+  position.value = 0
+  direction.value = 1
+})
 </script>
 
 <style scoped>
@@ -181,23 +297,23 @@ const imageAlt = computed(() => props.section?.servicesImage?.alt?.trim() || 'Tr
   display: grid;
   gap: var(--gap-lg);
   align-items: stretch;
+  background: white;
+  border: 1px solid #ddd;
 }
 
 @media (min-width: 900px) {
   .services__layout {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.82fr);
-    gap: clamp(32px, 4vw, 80px);
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0;
   }
 }
 
 .services__copy {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: center;
   gap: var(--section-module-gap);
-  padding: 60px;
-  padding-top: 40px;
-  padding-bottom: 20px;
+  padding: var(--section-module-padding);
   min-height: 100%;
 }
 
@@ -219,7 +335,7 @@ const imageAlt = computed(() => props.section?.servicesImage?.alt?.trim() || 'Tr
 .services__actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 30px;
+  gap: 20px;
   align-items: center;
   margin-top: 10px;
 }
@@ -246,7 +362,7 @@ const imageAlt = computed(() => props.section?.servicesImage?.alt?.trim() || 'Tr
 }
 
 .services__footer {
-  display: flex;
+  display: none;
   flex-wrap: wrap;
   gap: clamp(20px, 4vw, 48px);
   list-style: none;
@@ -284,12 +400,22 @@ const imageAlt = computed(() => props.section?.servicesImage?.alt?.trim() || 'Tr
   text-align: center;
   font-size: var(--text-body);
   line-height: var(--leading-sm);
+  font-family: 'HW Left';
 }
 
 .services__media {
+  position: relative;
   width: 100%;
   aspect-ratio: 1;
   overflow: hidden;
+}
+
+.services__slide {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  will-change: transform;
+  transition: transform 700ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .services__image {
@@ -299,12 +425,48 @@ const imageAlt = computed(() => props.section?.servicesImage?.alt?.trim() || 'Tr
   object-fit: cover;
   object-position: center;
   border-radius: 0;
+  transform-origin: center;
+  will-change: transform;
+  transition: transform 700ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .services__placeholder {
-  width: 100%;
-  height: 100%;
+  position: absolute;
+  inset: 0;
   border-radius: 0;
   background: var(--color-border);
+}
+
+.services__nav {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+
+.services__arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 70px;
+  height: 70px;
+  padding: 0;
+  border: 0;
+  background: white;
+  color: var(--color-forest);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.services__arrow--prev {
+  border-right: 1px solid color-mix(in srgb, var(--color-forest) 12%, transparent);
+}
+
+.services__arrow-icon {
+  width: 30px;
+  height: 30px;
 }
 </style>

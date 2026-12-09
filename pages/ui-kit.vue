@@ -106,6 +106,7 @@
       </div>
       <div class="ui__buttons">
         <a class="button" href="#top">Request a Quote</a>
+        <a class="button button--secondary" href="#top">Call for Emergency Assistance</a>
         <a class="button button--whatsapp" href="#top">WhatsApp</a>
         <a class="button button--tertiary" href="#top">Highlight</a>
         <a class="button button--ghost" href="#top">Ghost</a>
@@ -203,7 +204,7 @@ onBeforeUnmount(() => {
 
 const navTokens = [
   { token: '--nav-font', value: 'HW Left' },
-  { token: '--nav-size', value: '17px' },
+  { token: '--nav-size', value: 'clamp(14px, 1vw, 17px)' },
   { token: '--nav-leading', value: '37px' },
   { token: '--nav-tracking', value: '0.01em' },
   { token: '--nav-transform', value: 'none' },
@@ -212,8 +213,8 @@ const navTokens = [
 
 const buttonTokens = [
   { token: '--button-font', value: 'HW Left' },
-  { token: '--button-size', value: '17px' },
-  { token: '--button-leading', value: '37px' },
+  { token: '--button-size', value: 'clamp(14px, 1vw, 17px)' },
+  { token: '--button-leading', value: '1.5' },
   { token: '--button-tracking', value: '0.01em' },
   { token: '--button-transform', value: 'none' },
   { token: '--button-height', value: '52px' },
@@ -237,9 +238,9 @@ const typeStyles = [
     sample: 'Qualified tree surgery for gardens across Leeds, Harrogate, and North Yorkshire — careful work in the spaces other crews struggle with.',
     tokens: [
       { token: '--h1-font', value: 'HW Left' },
-      { token: '--h1-size', value: '39px' },
-      { token: '--h1-leading', value: '1.45' },
-      { token: '--h1-tracking', value: '-0.01em' },
+      { token: '--h1-size', value: 'calc(var(--unit) * 1.893)' },
+      { token: '--h1-leading', value: '1.4' },
+      { token: '--h1-tracking', value: '-0.005em' },
       { token: '--h1-transform', value: 'none' },
       { token: '--h1-weight', value: '400' },
     ],
@@ -251,7 +252,7 @@ const typeStyles = [
     sample: 'Tree surgery and hedge work, done properly — from a single prune in Headingley to hedge removal in Sherburn in Elmet.',
     tokens: [
       { token: '--h2-font', value: 'HW Left' },
-      { token: '--h2-size', value: '33px' },
+      { token: '--h2-size', value: 'calc(var(--unit) * 1.602)' },
       { token: '--h2-leading', value: '1.5' },
       { token: '--h2-tracking', value: '-0.005em' },
       { token: '--h2-transform', value: 'none' },
@@ -265,7 +266,7 @@ const typeStyles = [
     sample: 'Supporting title for section intros and feature callouts across the site.',
     tokens: [
       { token: '--h3-font', value: 'HW Left' },
-      { token: '--h3-size', value: '27px' },
+      { token: '--h3-size', value: 'calc(var(--unit) * 1.311)' },
       { token: '--h3-leading', value: '1.4' },
       { token: '--h3-tracking', value: '0.01em' },
       { token: '--h3-transform', value: 'none' },
@@ -279,7 +280,7 @@ const typeStyles = [
     sample: 'Emphasised supporting copy for intros, service descriptions, and short paragraphs that sit under a heading.',
     tokens: [
       { token: '--h4-font', value: 'Geist Mono' },
-      { token: '--h4-size', value: '20px' },
+      { token: '--h4-size', value: 'calc(var(--unit) * 0.971)' },
       { token: '--h4-leading', value: '1.85' },
       { token: '--h4-tracking', value: '-0.01em' },
       { token: '--h4-transform', value: 'none' },
@@ -293,7 +294,7 @@ const typeStyles = [
     sample: 'Section label for cards, panels, and small hierarchy cues across the layout.',
     tokens: [
       { token: '--h5-font', value: 'Geist Mono' },
-      { token: '--h5-size', value: '17px' },
+      { token: '--h5-size', value: 'calc(var(--unit) * 0.825)' },
       { token: '--h5-leading', value: '1.4' },
       { token: '--h5-tracking', value: '0.14em' },
       { token: '--h5-transform', value: 'uppercase' },
@@ -307,7 +308,7 @@ const typeStyles = [
     sample: 'Former body style in Geist Mono. Used for emphasised paragraphs and mono body blocks that need generous leading.',
     tokens: [
       { token: '--h6-font', value: 'Geist Mono' },
-      { token: '--h6-size', value: '18px' },
+      { token: '--h6-size', value: 'calc(var(--unit) * 0.874)' },
       { token: '--h6-leading', value: '2' },
       { token: '--h6-tracking', value: '0' },
       { token: '--h6-transform', value: 'none' },
@@ -321,7 +322,7 @@ const typeStyles = [
     sample: 'Body copy in SF Pro / system-ui. Used for intros, descriptions, and long-form sections across the site. From a single prune in Headingley to hedge removal in Sherburn in Elmet, every job is treated carefully — with clear communication before any work starts.',
     tokens: [
       { token: '--body-font-family', value: 'SF Pro / system-ui' },
-      { token: '--body-size', value: '18px' },
+      { token: '--body-size', value: 'calc(var(--unit) * 0.874)' },
       { token: '--body-leading', value: '1.55' },
       { token: '--body-tracking', value: '0' },
       { token: '--body-transform', value: 'none' },

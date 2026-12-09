@@ -8,6 +8,7 @@
       <PageSectionGallery v-else-if="section.sectionType === 'gallery'" :section="section" />
       <PageSectionCoverageMap v-else-if="section.sectionType === 'coverageMap'" :section="section" />
       <PageSectionTestimonial v-else-if="section.sectionType === 'testimonial'" :section="section" />
+      <PageSectionGoogleReviews v-else-if="section.sectionType === 'googleReviews'" :section="section" />
       <PageSectionHoursOfOperation v-else-if="section.sectionType === 'hoursOfOperation'" :section="section" />
       <PageSectionEmergency v-else-if="section.sectionType === 'emergency'" :section="section" />
       <PageSectionCta v-else-if="section.sectionType === 'cta'" :section="section" />

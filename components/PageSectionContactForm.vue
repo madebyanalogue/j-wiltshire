@@ -197,6 +197,12 @@ async function handleSubmit() {
   overflow: auto;
 }
 
+@media (min-width: 900px) {
+  .contact__aside {
+    border-right: 1px solid #ddd;
+  }
+}
+
 .contact__intro {
   display: grid;
   gap: 16px;

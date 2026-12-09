@@ -203,7 +203,8 @@ onBeforeUnmount(() => {
 
 @media (min-width: 900px) {
   .hero__layout--split {
-    grid-template-columns: 1.05fr 0.95fr;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0;
   }
 
   .hero__layout--image-left .hero__split-media {
@@ -233,11 +234,13 @@ onBeforeUnmount(() => {
 }
 
 .hero--split .hero__grid {
-  display: grid;
-  gap: var(--gap-lg);
-  align-content: center;
-  padding: clamp(40px, 7vw, 88px) var(--wrapper-padding);
-  max-width: 640px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--section-module-gap);
+  min-height: 100%;
+  padding: var(--section-module-padding);
+  max-width: none;
 }
 
 .hero--fullbleed {

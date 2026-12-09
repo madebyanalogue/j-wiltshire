@@ -7,7 +7,7 @@
     <div class="wrapper">
       <div class="section-modules">
         <div class="section-module section-module--wide services-list">
-          <p class="h5 services-list__label">Services</p>
+          <p class="h5 services-list__label">{{ listLabel }}</p>
           <ul v-if="items.length" class="services-list__names">
             <li v-for="item in items" :key="item._key || item.title">
               <NuxtLink
@@ -35,6 +35,8 @@ const props = defineProps({
 })
 
 const sectionPaddingClasses = useSectionPaddingClasses(() => props.section)
+
+const listLabel = computed(() => props.section?.servicesListLabel?.trim() || 'Services')
 
 function resolveServiceSlug(title, explicitSlug) {
   const fromExplicit = explicitSlug ? slugify(explicitSlug) : ''
@@ -73,8 +75,9 @@ const items = computed(() => {
   align-items: center;
   justify-content: center;
   gap: clamp(28px, 4vw, 48px);
-  padding: clamp(48px, 8vw, 96px) clamp(16px, 4vw, 48px);
+  padding: clamp(48px, 8vw, 160px) clamp(16px, 4vw, 48px);
   text-align: center;
+  min-height: 0;
 }
 
 .services-list__label {

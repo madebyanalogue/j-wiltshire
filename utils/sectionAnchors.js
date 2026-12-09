@@ -7,6 +7,7 @@ export const DEFAULT_SECTION_ANCHORS = {
   gallery: 'gallery',
   coverageMap: 'areas',
   testimonial: 'testimonials',
+  googleReviews: 'google-reviews',
   hoursOfOperation: 'hours',
   emergency: 'emergency',
   cta: 'cta',

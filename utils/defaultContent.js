@@ -32,6 +32,10 @@ export function getDefaultEmergencySection() {
     ],
     emergencyClosing: 'Need urgent assistance? Get in touch to discuss your situation and our availability.',
     emergencyCtaLabel: 'Call for Emergency Assistance',
+    emergencyImage: {
+      alt: 'Tree surgeon working aloft during emergency tree clearance',
+      src: '/images/gallery/04-sectional-aloft.jpg',
+    },
   }
 }
 

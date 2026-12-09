@@ -8,26 +8,17 @@
       <div class="section-modules coverage">
         <div class="section-module section-module--square coverage__copy">
           <div class="coverage__intro">
-            <p class="h5 coverage__label">Areas we cover</p>
+            <p v-if="eyebrow" class="h5 coverage__label">{{ eyebrow }}</p>
             <div v-if="section.coverageTitle?.length" class="h2">
               <SanityContent :blocks="section.coverageTitle" />
             </div>
-            <div v-if="section.coverageIntro?.length" class="coverage__description">
+            <div v-if="section.coverageIntro?.length" class="coverage__description mono">
               <SanityContent :blocks="section.coverageIntro" />
             </div>
+            <div class="coverage__actions">
+              <a class="button coverage__cta" href="#contact-form">Get a quote</a>
+            </div>
           </div>
-
-          <ul class="coverage__areas">
-            <li v-for="location in locations" :key="location.name">
-              <NuxtLink
-                v-if="location.slug && isPriorityAreaSlug(location.slug)"
-                :to="`/areas/${location.slug}`"
-              >
-                {{ location.name }}
-              </NuxtLink>
-              <template v-else>{{ location.name }}</template>
-            </li>
-          </ul>
         </div>
 
         <div class="section-module section-module--square coverage__map-shell">
@@ -41,7 +32,6 @@
 <script setup>
 import { paddedHull, toLatLngPoints } from '~/utils/coverageMap'
 import { CONTEXT_CITIES, COVERAGE_LOCATIONS } from '~/utils/coverageLocations'
-import { isPriorityAreaSlug } from '~/utils/localPages'
 import { slugify } from '~/utils/slugify'
 
 const props = defineProps({
@@ -49,6 +39,8 @@ const props = defineProps({
 })
 
 const sectionPaddingClasses = useSectionPaddingClasses(() => props.section)
+
+const eyebrow = computed(() => props.section?.coverageEyebrow?.trim() || '')
 
 const mapEl = ref(null)
 let map
@@ -157,14 +149,15 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .coverage__copy {
-  justify-content: space-between;
+  justify-content: center;
+  align-items: center;
   overflow: auto;
 }
 
 .coverage__intro {
   display: grid;
   gap: 20px;
-  max-width: 36rem;
+  max-width: 25rem;
 }
 
 .coverage__label {
@@ -176,21 +169,17 @@ onBeforeUnmount(() => {
   color: var(--color-muted);
 }
 
-.coverage__areas {
+.coverage__actions {
   display: flex;
   flex-wrap: wrap;
-  align-content: flex-end;
-  gap: 8px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
+  gap: 30px;
+  align-items: center;
+  margin-top: 30px;
 }
 
-.coverage__areas li {
-  padding: 10px 14px;
-  background: color-mix(in srgb, var(--color-text) 8%, transparent);
-  font-size: var(--text-sm);
-  line-height: 1.2;
+.coverage__cta {
+  background: #c6f37b;
+  border: none;
 }
 
 .coverage__map-shell {

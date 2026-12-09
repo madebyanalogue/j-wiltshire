@@ -7,7 +7,6 @@
     <div class="wrapper">
       <div class="section-modules">
         <div class="section-module section-module--square emergency__copy">
-          <p class="h5 emergency__label">Emergency</p>
           <div v-if="titleBlocks.length" class="h2 emergency__title">
             <SanityContent :blocks="titleBlocks" />
           </div>
@@ -16,19 +15,21 @@
           <p v-if="intro" class="emergency__intro">{{ intro }}</p>
           <p v-if="body" class="emergency__body">{{ body }}</p>
 
-          <ul v-if="items.length" class="emergency__list">
-            <li v-for="item in items" :key="item">{{ item }}</li>
-          </ul>
+          <p v-if="closing" class="emergency__closing">{{ closing }}</p>
+          <div class="emergency__actions">
+            <a class="button button--secondary emergency__cta" :href="`tel:${telephoneDigits}`">
+              {{ ctaLabel }}
+            </a>
+            <a v-if="telephoneDisplay" class="emergency__phone" :href="`tel:${telephoneDigits}`">
+              {{ telephoneDisplay }}
+            </a>
+          </div>
         </div>
 
-        <div class="section-module section-module--square emergency__aside">
-          <p v-if="closing" class="emergency__closing">{{ closing }}</p>
-          <a class="button button--submit emergency__cta" :href="`tel:${telephoneDigits}`">
-            {{ ctaLabel }}
-          </a>
-          <a v-if="telephoneDisplay" class="emergency__phone" :href="`tel:${telephoneDigits}`">
-            {{ telephoneDisplay }}
-          </a>
+        <div v-if="items.length" class="section-module section-module--square emergency__aside">
+          <ul class="emergency__list">
+            <li v-for="item in items" :key="item">{{ item }}</li>
+          </ul>
         </div>
       </div>
     </div>
@@ -82,17 +83,8 @@ const telephoneDisplay = computed(() => {
 
 .emergency__copy,
 .emergency__aside {
-  overflow: auto;
-}
-
-.emergency__aside {
-  align-items: flex-start;
   justify-content: center;
-}
-
-.emergency__label {
-  margin: 0;
-  color: var(--color-earth);
+  overflow: auto;
 }
 
 .emergency__title {
@@ -107,11 +99,15 @@ const telephoneDisplay = computed(() => {
 .emergency__body,
 .emergency__closing {
   margin: 0;
-  max-width: 36rem;
   color: var(--color-earth);
   font-family: var(--font-ui);
   font-size: var(--body-size);
   line-height: var(--body-leading);
+}
+
+.emergency__body,
+.emergency__closing {
+  max-width: 32em;
 }
 
 .emergency__intro {
@@ -142,9 +138,17 @@ const telephoneDisplay = computed(() => {
   color: var(--color-earth);
 }
 
+.emergency__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 40px;
+  margin-top: 10px;
+}
+
 .emergency__cta {
-  width: auto;
-  min-width: min(100%, 280px);
+  width: fit-content;
+  max-width: 100%;
 }
 
 .emergency__phone {

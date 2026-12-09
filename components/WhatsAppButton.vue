@@ -36,14 +36,12 @@ const { whatsappEnabled, whatsappUrl } = useSiteSettings()
   border-radius: 50%;
   background: #25d366;
   color: #ffffff;
-  box-shadow: 0 4px 16px color-mix(in srgb, #25d366 40%, transparent);
-  transition: transform 160ms ease, background 160ms ease, box-shadow 160ms ease;
+  transition: transform 160ms ease, background 160ms ease;
 }
 
 .whatsapp:hover {
   background: #20ba5a;
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px color-mix(in srgb, #25d366 45%, transparent);
 }
 
 .whatsapp__icon {

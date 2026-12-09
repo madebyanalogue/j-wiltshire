@@ -1,5 +1,8 @@
 export function getWhatsAppLinkUrl(whatsappUrl) {
-  return whatsappUrl?.trim() || '#'
+  const url = typeof whatsappUrl === 'string'
+    ? whatsappUrl
+    : (whatsappUrl?.value ?? whatsappUrl?.url ?? '')
+  return (typeof url === 'string' ? url.trim() : '') || '#'
 }
 
 export function getPageOrUrlLinkUrl(link, whatsappUrl = '') {

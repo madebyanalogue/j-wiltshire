@@ -75,7 +75,13 @@
           </ul>
         </div>
 
-        <div class="services__media" aria-live="polite">
+        <div
+          ref="mediaEl"
+          class="services__media"
+          :class="{ 'is-dragging': isDragging }"
+          aria-live="polite"
+          @pointerdown="onPointerDown"
+        >
           <div
             v-for="slide in visibleSlides"
             :key="slide.key"
@@ -207,7 +213,13 @@ const credentials = computed(() => {
 
 const position = ref(0)
 const direction = ref(1)
+const isDragging = ref(false)
+const dragOffsetPct = ref(0)
+const mediaEl = ref(null)
 const PARALLAX_SHIFT = 18
+const DRAG_THRESHOLD_PCT = 18
+
+let dragOrigin = null
 
 const images = computed(() => {
   const source = props.section?.servicesImages || []
@@ -259,18 +271,20 @@ function slideOffset(slide) {
 }
 
 function slideStyle(slide) {
-  const offset = slideOffset(slide)
+  const offset = slideOffset(slide) + (dragOffsetPct.value / 100)
   const incoming = (direction.value > 0 && offset >= 0) || (direction.value < 0 && offset <= 0)
   return {
     transform: `translate3d(${offset * 100}%, 0, 0)`,
     zIndex: incoming ? 20 - Math.abs(offset) : 10 - Math.abs(offset),
+    transition: isDragging.value ? 'none' : undefined,
   }
 }
 
 function parallaxStyle(slide) {
-  const offset = slideOffset(slide)
+  const offset = slideOffset(slide) + (dragOffsetPct.value / 100)
   return {
     transform: `translate3d(${offset * -PARALLAX_SHIFT}%, 0, 0) scale(1.15)`,
+    transition: isDragging.value ? 'none' : undefined,
   }
 }
 
@@ -309,6 +323,73 @@ function nextImage() {
   startAutoRotate()
 }
 
+function mediaWidth() {
+  return mediaEl.value?.clientWidth || 1
+}
+
+function onPointerDown(event) {
+  if (event.button != null && event.button !== 0) return
+  if (images.value.length < 2) return
+  if (event.target instanceof HTMLElement && event.target.closest('button, a')) return
+
+  clearAutoRotate()
+  isDragging.value = true
+  dragOffsetPct.value = 0
+  dragOrigin = {
+    startX: event.clientX,
+    startY: event.clientY,
+    pointerId: event.pointerId,
+    locked: false,
+  }
+
+  event.currentTarget?.setPointerCapture?.(event.pointerId)
+  window.addEventListener('pointermove', onPointerMove)
+  window.addEventListener('pointerup', onPointerUp)
+  window.addEventListener('pointercancel', onPointerUp)
+}
+
+function onPointerMove(event) {
+  if (!dragOrigin) return
+
+  const dx = event.clientX - dragOrigin.startX
+  const dy = event.clientY - dragOrigin.startY
+
+  if (!dragOrigin.locked) {
+    if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return
+    if (Math.abs(dy) > Math.abs(dx)) {
+      endDrag(false)
+      return
+    }
+    dragOrigin.locked = true
+  }
+
+  event.preventDefault()
+  dragOffsetPct.value = (dx / mediaWidth()) * 100
+}
+
+function endDrag(commit) {
+  if (!dragOrigin && !isDragging.value) return
+
+  const offset = dragOffsetPct.value
+  isDragging.value = false
+  dragOffsetPct.value = 0
+  dragOrigin = null
+  window.removeEventListener('pointermove', onPointerMove)
+  window.removeEventListener('pointerup', onPointerUp)
+  window.removeEventListener('pointercancel', onPointerUp)
+
+  if (commit && Math.abs(offset) >= DRAG_THRESHOLD_PCT) {
+    if (offset < 0) nextImage()
+    else prevImage()
+  } else {
+    startAutoRotate()
+  }
+}
+
+function onPointerUp() {
+  endDrag(true)
+}
+
 watch(images, () => {
   position.value = 0
   direction.value = 1
@@ -325,6 +406,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   clearAutoRotate()
+  endDrag(false)
 })
 </script>
 
@@ -446,6 +528,13 @@ onBeforeUnmount(() => {
   width: 100%;
   aspect-ratio: 1;
   overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.services__media.is-dragging {
+  cursor: grabbing;
 }
 
 .services__slide {
@@ -454,6 +543,12 @@ onBeforeUnmount(() => {
   overflow: hidden;
   will-change: transform;
   transition: transform 700ms cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: none;
+}
+
+.services__media.is-dragging .services__slide,
+.services__media.is-dragging .services__image {
+  transition: none;
 }
 
 .services__image {
@@ -466,6 +561,7 @@ onBeforeUnmount(() => {
   transform-origin: center;
   will-change: transform;
   transition: transform 700ms cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: none;
 }
 
 .services__placeholder {
@@ -483,6 +579,7 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   gap: 0;
+  pointer-events: auto;
 }
 
 .services__arrow {
@@ -506,5 +603,17 @@ onBeforeUnmount(() => {
 .services__arrow-icon {
   width: 30px;
   height: 30px;
+}
+
+@media (max-width: 899px) {
+  .services__arrow {
+    width: calc(70px * 0.66);
+    height: calc(70px * 0.66);
+  }
+
+  .services__arrow-icon {
+    width: calc(30px * 0.66);
+    height: calc(30px * 0.66);
+  }
 }
 </style>

@@ -286,7 +286,7 @@ async function handleSubmit() {
   background: var(--form-field-bg);
   color: var(--color-earth);
   font-family: var(--font-ui);
-  font-size: var(--form-label-size);
+  font-size: var(--form-input-size);
   line-height: 1.4;
 }
 

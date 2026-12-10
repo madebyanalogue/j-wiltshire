@@ -21,7 +21,7 @@ export default defineNuxtConfig({
     head: {
       title: 'J Wiltshire Tree Care',
       htmlAttrs: {
-        style: 'background:#ffffff;--background-color:#ffffff',
+        style: 'background:#243f2a',
       },
       meta: [
         { charset: 'utf-8' },

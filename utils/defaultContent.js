@@ -23,6 +23,7 @@ export function getDefaultEmergencySection() {
     emergencyTitle: textBlocks('Emergency Tree Work & Fallen Tree Clearance', 'emergency-title'),
     emergencyIntro: 'When the unexpected happens, we’re here to help.',
     emergencyBody: 'From storm-damaged trees to fallen branches and dangerous or unstable trees, we provide professional tree clearance to help make your property safe again.',
+    emergencyAside: 'list',
     emergencyItems: [
       { _key: 'e1', text: 'Fallen tree removal' },
       { _key: 'e2', text: 'Storm damage clearance' },

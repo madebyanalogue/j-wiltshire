@@ -89,12 +89,6 @@ const showGoogleReviews = computed(() => props.section?.hoursShowGoogleReviews =
   max-width: 480px;
 }
 
-@media (min-width: 900px) {
-  .hours--with-badge .hours__content {
-    border-left: 1px solid var(--border-colour);
-  }
-}
-
 .hours__list {
   list-style: none;
   margin: 0;

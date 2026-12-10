@@ -28,7 +28,7 @@
         aria-label="J Wiltshire Tree Care home"
         @click="onLogoClick"
       >
-        <SiteLogo class="header__mark" :height="38" />
+        <SiteLogo class="header__mark" height="clamp(28px, 3vw, 38px)" />
       </NuxtLink>
 
       <nav class="header__nav header__nav--left" aria-label="Main">
@@ -387,7 +387,7 @@ onBeforeUnmount(() => {
 }
 
 .header__mark {
-  height: clamp(28px, 3vw, 38px);
+  height: clamp(28px, 3vw, 38px) !important;
   width: auto;
 }
 

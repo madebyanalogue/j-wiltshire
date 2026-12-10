@@ -2,19 +2,19 @@
   /*
     Fluid type unit
     - Cap at wrapper max (2060px → 20.6px = 2060 / 100)
-    - Desktop (< 2060): 1vw
+    - Desktop (≥ 900): max(16px, 1vw)
     - Tablet (≥ 700, < 900): 2vw
-    - Phone (< 700): 10px
+    - Phone (< 700): 12px
   */
   --wrapper-max-width: 2060px;
-  --unit: 10px;
+  --unit: 12px;
 
   --header-height: 72px;
   --gutter: 20px;
   --gap-lg: 40px;
-  --wrapper-padding: 20px;
-  --section-padding: 72px;
-  --section-padding-sm: 90px;
+  --wrapper-padding: 25px;
+  --section-padding: 25px;
+  --section-padding-sm: 25px;
 
   /* Brand palette */
   --color-sage: #cbcda5;
@@ -86,7 +86,7 @@
   --h5-weight: 500;
 
   --h6-font: var(--font-mono);
-  --h6-size: calc(var(--unit) * 0.874);
+  --h6-size: max(13px, calc(var(--unit) * 0.874));
   --h6-leading: 2;
   --h6-tracking: 0;
   --h6-transform: none;
@@ -131,8 +131,9 @@
   /* Forms */
   --form-field-bg: #f5eee6;
   --form-label-font: var(--font-display);
-  --form-label-size: calc(var(--unit) * 0.825);
+  --form-label-size: max(14px, calc(var(--unit) * 0.825));
   --form-label-leading: 1.3;
+  --form-input-size: 16px;
   --form-input-height: 62px;
   --form-input-padding: 0 16px;
   --form-gap: 30px;
@@ -168,10 +169,10 @@
   }
 }
 
-/* Desktop fluid: 1vw until wrapper max */
+/* Desktop fluid: 1vw with 16px floor until wrapper max */
 @media (min-width: 900px) {
   :root {
-    --unit: 1vw;
+    --unit: max(16px, 1vw);
   }
 }
 
@@ -186,6 +187,7 @@
   :root {
     --wrapper-padding: 48px;
     --section-padding: 140px;
+    --section-padding-sm: 90px;
     --header-height: 84px;
   }
 }
@@ -307,6 +309,29 @@ textarea {
   padding-top: var(--section-pad-top);
   padding-bottom: var(--section-pad-bottom);
   scroll-margin-top: calc(var(--header-height) + 12px);
+}
+
+/* One horizontal gutter: wrapper only — don't stack module inset on mobile */
+@media (max-width: 899px) {
+  .section > .wrapper {
+    padding-left: var(--wrapper-padding);
+    padding-right: var(--wrapper-padding);
+  }
+
+  .section .section-module,
+  .section .services__copy,
+  .hero--split .hero__grid {
+    padding-left: 0;
+    padding-right: 0;
+    padding-top: 48px;
+    padding-bottom: 48px;
+  }
+
+  .section .section-module.testimonials__media,
+  .section .section-module.coverage__map-shell {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
 }
 
 .section--pad-top-none { --section-pad-top: 0; }
@@ -547,7 +572,7 @@ textarea {
   background: var(--form-field-bg);
   color: var(--color-earth);
   font-family: var(--font-ui);
-  font-size: var(--form-label-size);
+  font-size: var(--form-input-size);
   line-height: 1.4;
   outline: none;
 }

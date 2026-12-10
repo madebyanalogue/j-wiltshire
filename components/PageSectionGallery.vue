@@ -3,14 +3,136 @@
     v-if="items.length"
     :id="section.anchorId || undefined"
     class="section gallery-section"
-    :class="sectionPaddingClasses"
+    :class="[
+      sectionPaddingClasses,
+      isSplit ? 'section--modules gallery-section--split' : '',
+      isMasonry ? 'gallery-section--masonry' : '',
+      isStrip ? 'gallery-section--strip' : '',
+    ]"
   >
-    <div class="wrapper gallery">
+    <!-- Split: emergency-style copy + centered carousel -->
+    <div v-if="isSplit" class="wrapper">
+      <div class="section-modules gallery-split">
+        <div class="section-module section-module--square gallery-split__copy">
+          <div v-if="sectionTitleBlocks.length" class="h2 gallery-split__title">
+            <SanityContent :blocks="sectionTitleBlocks" />
+          </div>
+          <h2 v-else-if="sectionTitleText" class="h2 gallery-split__title">
+            {{ sectionTitleText }}
+          </h2>
+
+          <div v-if="introBlocks.length" class="gallery-split__intro">
+            <SanityContent :blocks="introBlocks" />
+          </div>
+
+          <div v-if="linkHref" class="gallery-split__actions">
+            <a
+              class="button button--secondary gallery-split__cta"
+              :href="linkHref"
+              :target="linkTarget"
+              :rel="linkRel"
+              @click="onMenuClick($event, linkHref)"
+            >
+              {{ linkLabel }}
+            </a>
+          </div>
+        </div>
+
+        <div class="section-module section-module--square gallery-split__stage">
+          <button
+            v-if="items.length > 1"
+            type="button"
+            class="gallery-split__arrow gallery-split__arrow--prev"
+            aria-label="Previous image"
+            @click="prev"
+          >
+            <svg class="gallery-split__arrow-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none">
+              <path d="M20 12H4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+              <path d="M10 6 4 12l6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+
+          <div class="gallery-split__viewport">
+            <div
+              v-for="(item, index) in items"
+              :key="item._key"
+              class="gallery-split__slide"
+              :class="{ 'is-active': index === activeIndex }"
+              :aria-hidden="index !== activeIndex"
+            >
+              <div class="gallery-split__frame">
+                <img
+                  class="gallery-split__media"
+                  :src="item.src"
+                  :alt="item.alt || item.caption || ''"
+                  draggable="false"
+                >
+              </div>
+              <p class="mono gallery-split__caption">
+                {{ item.caption || item.alt }}
+              </p>
+            </div>
+          </div>
+
+          <button
+            v-if="items.length > 1"
+            type="button"
+            class="gallery-split__arrow gallery-split__arrow--next"
+            aria-label="Next image"
+            @click="next"
+          >
+            <svg class="gallery-split__arrow-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none">
+              <path d="M4 12h16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+              <path d="m14 6 6 6-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Masonry grid -->
+    <div v-else-if="isMasonry" class="wrapper gallery gallery--masonry">
       <div v-if="sectionTitleBlocks.length || sectionTitleText" class="gallery__heading">
-        <div v-if="sectionTitleBlocks.length" class="gallery__section-title h3">
+        <div v-if="sectionTitleBlocks.length" class="gallery__section-title h2">
           <SanityContent :blocks="sectionTitleBlocks" />
         </div>
-        <p v-else class="gallery__section-title h3">
+        <p v-else class="gallery__section-title h2">
+          {{ sectionTitleText }}
+        </p>
+      </div>
+
+      <div
+        class="gallery-masonry"
+        :style="{ '--gallery-cols': masonryColumns }"
+        aria-label="Gallery"
+      >
+        <article
+          v-for="(item, index) in items"
+          :key="item._key"
+          class="gallery-masonry__card"
+        >
+          <div class="gallery-masonry__frame" :style="masonryFrameStyle(index)">
+            <img
+              class="gallery-masonry__media"
+              :src="item.src"
+              :alt="item.alt || item.caption || ''"
+              loading="lazy"
+            >
+          </div>
+          <p v-if="item.caption || item.alt" class="mono gallery-masonry__caption">
+            {{ item.caption || item.alt }}
+          </p>
+        </article>
+      </div>
+    </div>
+
+    <!-- Strip: existing horizontal gallery -->
+    <div v-else class="wrapper gallery">
+      <div v-if="sectionTitleBlocks.length || sectionTitleText" class="gallery__heading">
+        <div v-if="sectionTitleBlocks.length" class="gallery__section-title h2">
+          <SanityContent :blocks="sectionTitleBlocks" />
+        </div>
+        <p v-else class="gallery__section-title h2">
           {{ sectionTitleText }}
         </p>
       </div>
@@ -47,6 +169,7 @@
 </template>
 
 <script setup>
+import { getPageOrUrlLinkRel, getPageOrUrlLinkTarget, getPageOrUrlLinkUrl } from '~/utils/link'
 import { plainTextFromBlocks } from '~/utils/portableText'
 import { resolveSanityAssetUrl } from '~/utils/sanity'
 
@@ -68,9 +191,12 @@ const props = defineProps({
 })
 
 const sectionPaddingClasses = useSectionPaddingClasses(() => props.section)
+const { whatsappUrl } = useSiteSettings()
+const { onMenuClick } = useMenuLinks()
 
 const trackEl = ref(null)
 const isDragging = ref(false)
+const activeIndex = ref(0)
 
 const FRICTION = 0.965
 const MIN_VELOCITY = 0.35
@@ -81,6 +207,13 @@ let dragOrigin = null
 let velocity = 0
 let moveSamples = []
 let inertiaFrame = 0
+
+const layout = computed(() => props.section?.galleryLayout || 'strip')
+const isSplit = computed(() => layout.value === 'split')
+const isMasonry = computed(() => layout.value === 'masonry')
+const isStrip = computed(() => !isSplit.value && !isMasonry.value)
+
+const masonryColumns = computed(() => 4)
 
 const items = computed(() => {
   const source = props.section?.galleryItems || []
@@ -96,6 +229,16 @@ const items = computed(() => {
 
 const sectionTitleBlocks = computed(() => props.section?.galleryTitle || [])
 const sectionTitleText = computed(() => plainTextFromBlocks(sectionTitleBlocks.value))
+const introBlocks = computed(() => props.section?.galleryIntro || [])
+
+const galleryLink = computed(() => props.section?.galleryLink || null)
+const linkHref = computed(() => {
+  if (!galleryLink.value?.linkTitle?.trim()) return ''
+  return getPageOrUrlLinkUrl(galleryLink.value, whatsappUrl.value)
+})
+const linkLabel = computed(() => galleryLink.value?.linkTitle?.trim() || '')
+const linkTarget = computed(() => getPageOrUrlLinkTarget(galleryLink.value))
+const linkRel = computed(() => getPageOrUrlLinkRel(galleryLink.value))
 
 function sizeFor(index) {
   return SIZES[index % SIZES.length]
@@ -104,10 +247,33 @@ function sizeFor(index) {
 function cardStyle(index) {
   const size = sizeFor(index)
   return {
-    width: `calc(var(--gallery-cell) * ${size.cols})`,
-    '--gallery-frame-h': `calc(var(--gallery-cell) * ${size.rows})`,
+    width: `min(75vw, calc(var(--gallery-cell) * ${size.cols}))`,
+    '--gallery-frame-h': `min(calc(75vw * ${size.rows} / ${size.cols}), calc(var(--gallery-cell) * ${size.rows}))`,
   }
 }
+
+function masonryFrameStyle(index) {
+  const size = sizeFor(index)
+  return {
+    aspectRatio: `${size.cols} / ${size.rows}`,
+  }
+}
+
+function prev() {
+  const total = items.value.length
+  if (!total) return
+  activeIndex.value = (activeIndex.value - 1 + total) % total
+}
+
+function next() {
+  const total = items.value.length
+  if (!total) return
+  activeIndex.value = (activeIndex.value + 1) % total
+}
+
+watch(items, (list) => {
+  if (activeIndex.value >= list.length) activeIndex.value = 0
+})
 
 function stopInertia() {
   if (!inertiaFrame) return
@@ -261,7 +427,7 @@ onBeforeUnmount(() => {
 
 .gallery__track {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: calc(var(--gallery-cell) * 2);
   width: 100vw;
   max-width: 100vw;
@@ -278,6 +444,27 @@ onBeforeUnmount(() => {
   user-select: none;
 }
 
+@media (max-width: 899px) {
+  .gallery__track {
+    gap: 20px;
+  }
+}
+
+@media (min-width: 900px) {
+  .gallery {
+    padding-block: 0;
+  }
+
+  .gallery__heading {
+    max-width: unset;
+    margin-bottom: 20px;
+  }
+
+  .gallery__track {
+    gap: 50px;
+  }
+}
+
 .gallery__track::-webkit-scrollbar {
   display: none;
 }
@@ -290,7 +477,7 @@ onBeforeUnmount(() => {
 .gallery__card {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: calc(var(--gallery-cell) * 0.35);
+  gap: calc(var(--gallery-cell) * 0.7);
   justify-items: stretch;
   flex: 0 0 auto;
   pointer-events: none;
@@ -300,6 +487,7 @@ onBeforeUnmount(() => {
   width: 100%;
   height: var(--gallery-frame-h);
   overflow: hidden;
+  border-radius: 6px;
 }
 
 .gallery__media {
@@ -309,6 +497,7 @@ onBeforeUnmount(() => {
   object-fit: cover;
   object-position: center;
   pointer-events: none;
+  border-radius: 6px;
 }
 
 .gallery__caption {
@@ -318,7 +507,225 @@ onBeforeUnmount(() => {
   max-width: 100%;
   text-align: left;
   color: var(--color-earth);
-  font-size: var(--text-sm);
+  font-size: max(10px, var(--text-sm));
   line-height: var(--leading-sm);
+}
+
+/* Masonry grid */
+.gallery--masonry {
+  padding-block: clamp(32px, 4vw, 64px);
+}
+
+.gallery-masonry {
+  column-count: var(--gallery-cols, 4);
+  column-gap: 20px;
+}
+
+.gallery-masonry__card {
+  break-inside: avoid;
+  display: grid;
+  gap: calc(var(--gallery-cell) * 0.7);
+  margin: 0 0 20px;
+  page-break-inside: avoid;
+}
+
+.gallery-masonry__frame {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 6px;
+}
+
+.gallery-masonry__media {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 6px;
+}
+
+.gallery-masonry__caption {
+  margin: 0;
+  max-width: 100%;
+  text-align: left;
+  color: var(--color-earth);
+  font-size: max(10px, var(--text-sm));
+  line-height: var(--leading-sm);
+}
+
+@media (min-width: 900px) {
+  .gallery--masonry {
+    padding-block: 0;
+  }
+
+  .gallery-masonry {
+    column-gap: 30px;
+  }
+
+  .gallery-masonry__card {
+    margin-bottom: 30px;
+  }
+}
+
+/* Split layout */
+.gallery-split {
+  background: transparent;
+}
+
+.gallery-split__copy {
+  justify-content: center;
+  gap: 24px;
+}
+
+.gallery-split__title {
+  margin: 0;
+  color: var(--color-earth);
+}
+
+.gallery-split__title :deep(*) {
+  color: inherit;
+}
+
+.gallery-split__intro {
+  max-width: 32em;
+  color: var(--color-earth);
+  font-family: var(--font-ui);
+  font-size: var(--body-size);
+  line-height: var(--body-leading);
+}
+
+.gallery-split__intro :deep(p) {
+  margin: 0 0 0.8em;
+}
+
+.gallery-split__intro :deep(p:last-child) {
+  margin-bottom: 0;
+}
+
+.gallery-split__actions {
+  margin-top: 10px;
+}
+
+.gallery-split__cta {
+  width: fit-content;
+  max-width: 100%;
+}
+
+.gallery-split__stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.gallery-split__viewport {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.gallery-split__slide {
+  grid-area: 1 / 1;
+  display: grid;
+  gap: calc(var(--unit) * 0.7);
+  justify-items: center;
+  width: 100%;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.gallery-split__slide.is-active {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.gallery-split__frame {
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 6px;
+}
+
+.gallery-split__media {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 6px;
+}
+
+.gallery-split__caption {
+  margin: 0;
+  width: 100%;
+  max-width: 100%;
+  height: calc(max(10px, var(--text-sm)) * var(--leading-sm) * 2);
+  text-align: center;
+  color: var(--color-earth);
+  font-size: max(10px, var(--text-sm));
+  line-height: var(--leading-sm);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.gallery-split__arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 70px;
+  height: 70px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-forest);
+  line-height: 1;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.gallery-split__arrow--prev {
+  left: 0;
+}
+
+.gallery-split__arrow--next {
+  right: 0;
+}
+
+.gallery-split__arrow-icon {
+  width: 30px;
+  height: 30px;
+}
+
+.gallery-split__arrow:hover {
+  opacity: 0.7;
+}
+
+@media (max-width: 899px) {
+  .gallery-split__stage {
+    aspect-ratio: auto;
+    padding-top: 12px;
+    padding-bottom: 48px;
+  }
+
+  .gallery-split__arrow {
+    width: calc(70px * 0.66);
+    height: calc(70px * 0.66);
+  }
+
+  .gallery-split__arrow-icon {
+    width: calc(30px * 0.66);
+    height: calc(30px * 0.66);
+  }
+
+  .gallery-split__arrow:hover {
+    opacity: 1;
+  }
 }
 </style>

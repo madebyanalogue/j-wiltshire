@@ -99,8 +99,15 @@ export function pageSectionProjection() {
     textAndImageDescription[] ${portableTextProjection},
     textAndImageReverseOrder,
     textAndImageImage ${imageProjection},
+    galleryLayout,
     galleryTitle[] ${portableTextProjection},
     galleryIntro[] ${portableTextProjection},
+    galleryLink {
+      type,
+      linkTitle,
+      url,
+      page-> { slug { current } }
+    },
     galleryColumns,
     galleryItems[] {
       _key,
@@ -132,6 +139,7 @@ export function pageSectionProjection() {
     emergencyTitle[] ${portableTextProjection},
     emergencyIntro,
     emergencyBody,
+    emergencyAside,
     emergencyItems[] {
       _key,
       text

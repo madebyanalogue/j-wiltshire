@@ -2,7 +2,10 @@
   <section
     :id="section.anchorId || undefined"
     class="section section--modules emergency"
-    :class="sectionPaddingClasses"
+    :class="[
+      sectionPaddingClasses,
+      asideMode === 'image' ? 'emergency--image' : 'emergency--list',
+    ]"
   >
     <div class="wrapper">
       <div class="section-modules">
@@ -26,10 +29,22 @@
           </div>
         </div>
 
-        <div v-if="items.length" class="section-module section-module--square emergency__aside">
-          <ul class="emergency__list">
+        <div
+          v-if="showAside"
+          class="section-module section-module--square emergency__aside"
+          :class="{ 'emergency__aside--image': asideMode === 'image' }"
+        >
+          <ul v-if="asideMode === 'list'" class="emergency__list">
             <li v-for="item in items" :key="item">{{ item }}</li>
           </ul>
+
+          <figure v-else-if="imageSrc" class="emergency__media">
+            <img
+              class="emergency__image"
+              :src="imageSrc"
+              :alt="imageAlt"
+            >
+          </figure>
         </div>
       </div>
     </div>
@@ -37,6 +52,8 @@
 </template>
 
 <script setup>
+import { resolveSanityAssetUrl } from '~/utils/sanity'
+
 const props = defineProps({
   section: { type: Object, required: true },
 })
@@ -56,6 +73,10 @@ const ctaLabel = computed(() => (
   props.section?.emergencyCtaLabel?.trim() || 'Call for Emergency Assistance'
 ))
 
+const asideMode = computed(() => (
+  props.section?.emergencyAside === 'image' ? 'image' : 'list'
+))
+
 const items = computed(() => {
   const source = props.section?.emergencyItems || []
   return source
@@ -63,6 +84,21 @@ const items = computed(() => {
     .map((item) => item.trim())
     .filter(Boolean)
 })
+
+const imageSrc = computed(() => (
+  resolveSanityAssetUrl(props.section?.emergencyImage?.asset)
+  || props.section?.emergencyImage?.src
+  || ''
+))
+
+const imageAlt = computed(() => (
+  props.section?.emergencyImage?.alt?.trim()
+  || 'Emergency tree work'
+))
+
+const showAside = computed(() => (
+  asideMode.value === 'list' ? items.value.length > 0 : Boolean(imageSrc.value)
+))
 
 const telephone = computed(() => business.value?.telephone?.trim() || '07534984735')
 const telephoneDigits = computed(() => telephone.value.replace(/[^\d+]/g, ''))
@@ -85,6 +121,11 @@ const telephoneDisplay = computed(() => {
 .emergency__aside {
   justify-content: center;
   overflow: auto;
+}
+
+.emergency__aside--image {
+  align-items: center;
+  overflow: hidden;
 }
 
 .emergency__title {
@@ -138,6 +179,20 @@ const telephoneDisplay = computed(() => {
   color: var(--color-earth);
 }
 
+.emergency__media {
+  margin: 0;
+  width: min(72%, 30rem);
+  max-width: 100%;
+}
+
+.emergency__image {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
 .emergency__actions {
   display: flex;
   flex-wrap: wrap;
@@ -158,5 +213,17 @@ const telephoneDisplay = computed(() => {
   line-height: var(--body-leading);
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+@media (max-width: 899px) {
+  .emergency__aside--image {
+    aspect-ratio: auto;
+    padding-top: 12px;
+    padding-bottom: 48px;
+  }
+
+  .emergency__media {
+    width: min(85%, 22rem);
+  }
 }
 </style>

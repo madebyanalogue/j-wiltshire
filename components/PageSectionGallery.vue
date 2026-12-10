@@ -90,7 +90,7 @@
       </div>
     </div>
 
-    <!-- Masonry grid -->
+    <!-- 4-up grid / horizontal strip below 1200px -->
     <div v-else-if="isMasonry" class="wrapper gallery gallery--masonry">
       <div v-if="sectionTitleBlocks.length || sectionTitleText" class="gallery__heading">
         <div v-if="sectionTitleBlocks.length" class="gallery__section-title h2">
@@ -101,17 +101,13 @@
         </p>
       </div>
 
-      <div
-        class="gallery-masonry"
-        :style="{ '--gallery-cols': masonryColumns }"
-        aria-label="Gallery"
-      >
+      <div class="gallery-masonry gallery-masonry--grid" aria-label="Gallery">
         <article
-          v-for="(item, index) in items"
+          v-for="item in items"
           :key="item._key"
           class="gallery-masonry__card"
         >
-          <div class="gallery-masonry__frame" :style="masonryFrameStyle(index)">
+          <div class="gallery-masonry__frame">
             <img
               class="gallery-masonry__media"
               :src="item.src"
@@ -119,7 +115,35 @@
               loading="lazy"
             >
           </div>
-          <p v-if="item.caption || item.alt" class="mono gallery-masonry__caption">
+          <p class="mono gallery-masonry__caption">
+            {{ item.caption || item.alt }}
+          </p>
+        </article>
+      </div>
+
+      <div
+        ref="trackEl"
+        class="gallery__track gallery-masonry--strip"
+        :class="{ 'is-dragging': isDragging }"
+        aria-label="Gallery"
+        @pointerdown="onPointerDown"
+        @wheel="onWheel"
+      >
+        <article
+          v-for="(item, index) in items"
+          :key="`strip-${item._key}`"
+          class="gallery__card"
+          :style="cardStyle(index)"
+        >
+          <div class="gallery__frame">
+            <img
+              class="gallery__media"
+              :src="item.src"
+              :alt="item.alt || item.caption || ''"
+              draggable="false"
+            >
+          </div>
+          <p v-if="item.caption || item.alt" class="mono gallery__caption">
             {{ item.caption || item.alt }}
           </p>
         </article>
@@ -213,8 +237,6 @@ const isSplit = computed(() => layout.value === 'split')
 const isMasonry = computed(() => layout.value === 'masonry')
 const isStrip = computed(() => !isSplit.value && !isMasonry.value)
 
-const masonryColumns = computed(() => 4)
-
 const items = computed(() => {
   const source = props.section?.galleryItems || []
   return source
@@ -249,13 +271,6 @@ function cardStyle(index) {
   return {
     width: `min(75vw, calc(var(--gallery-cell) * ${size.cols}))`,
     '--gallery-frame-h': `min(calc(75vw * ${size.rows} / ${size.cols}), calc(var(--gallery-cell) * ${size.rows}))`,
-  }
-}
-
-function masonryFrameStyle(index) {
-  const size = sizeFor(index)
-  return {
-    aspectRatio: `${size.cols} / ${size.rows}`,
   }
 }
 
@@ -511,28 +526,32 @@ onBeforeUnmount(() => {
   line-height: var(--leading-sm);
 }
 
-/* Masonry grid */
+/* 4-up grid / horizontal strip below 1200px */
 .gallery--masonry {
   padding-block: clamp(32px, 4vw, 64px);
 }
 
-.gallery-masonry {
-  column-count: var(--gallery-cols, 4);
-  column-gap: 20px;
+.gallery-masonry--grid {
+  display: none;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 30px;
+}
+
+.gallery-masonry--strip {
+  display: flex;
 }
 
 .gallery-masonry__card {
-  break-inside: avoid;
   display: grid;
   gap: calc(var(--gallery-cell) * 0.7);
-  margin: 0 0 20px;
-  page-break-inside: avoid;
+  min-width: 0;
 }
 
 .gallery-masonry__frame {
   width: 100%;
   overflow: hidden;
   border-radius: 6px;
+  aspect-ratio: 0.79;
 }
 
 .gallery-masonry__media {
@@ -546,24 +565,32 @@ onBeforeUnmount(() => {
 
 .gallery-masonry__caption {
   margin: 0;
+  width: 100%;
   max-width: 100%;
+  height: calc(max(10px, var(--text-sm)) * var(--leading-sm) * 2);
   text-align: left;
   color: var(--color-earth);
   font-size: max(10px, var(--text-sm));
   line-height: var(--leading-sm);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 }
 
 @media (min-width: 900px) {
   .gallery--masonry {
     padding-block: 0;
   }
+}
 
-  .gallery-masonry {
-    column-gap: 30px;
+@media (min-width: 1200px) {
+  .gallery-masonry--grid {
+    display: grid;
   }
 
-  .gallery-masonry__card {
-    margin-bottom: 30px;
+  .gallery-masonry--strip {
+    display: none;
   }
 }
 
@@ -707,7 +734,7 @@ onBeforeUnmount(() => {
   opacity: 0.7;
 }
 
-@media (max-width: 899px) {
+@media (max-width: 1199px) {
   .gallery-split__stage {
     aspect-ratio: auto;
     padding-top: 12px;

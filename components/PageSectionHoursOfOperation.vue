@@ -86,7 +86,7 @@ const showGoogleReviews = computed(() => props.section?.hoursShowGoogleReviews =
 .hours__title,
 .hours__list {
   width: 100%;
-  max-width: 480px;
+  max-width: 26rem;
 }
 
 .hours__list {

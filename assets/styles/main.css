@@ -140,7 +140,7 @@
 
   /* Section modules */
   --section-module-gap: 32px;
-  --section-module-padding: clamp(28px, 6vw, 110px);
+  --section-module-padding: clamp(18px, 2vw, 110px);
 
   /* Body / utility scale */
   --text-body: var(--body-size);
@@ -311,8 +311,8 @@ textarea {
   scroll-margin-top: calc(var(--header-height) + 12px);
 }
 
-/* One horizontal gutter: wrapper only — don't stack module inset on mobile */
-@media (max-width: 899px) {
+/* One horizontal gutter: wrapper only — don't stack module inset when 1-up */
+@media (max-width: 1199px) {
   .section > .wrapper {
     padding-left: var(--wrapper-padding);
     padding-right: var(--wrapper-padding);
@@ -385,7 +385,7 @@ textarea {
   min-height: 50cqw; /* at least 2:1; can grow with content */
 }
 
-@media (max-width: 899px) {
+@media (max-width: 1199px) {
   .section-modules {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -393,6 +393,10 @@ textarea {
   .section-module--square,
   .section-module--wide {
     grid-column: 1;
+  }
+
+  .section-module--square {
+    aspect-ratio: auto;
   }
 }
 

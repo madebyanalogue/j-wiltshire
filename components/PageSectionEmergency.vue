@@ -215,7 +215,7 @@ const telephoneDisplay = computed(() => {
   text-underline-offset: 3px;
 }
 
-@media (max-width: 899px) {
+@media (max-width: 1199px) {
   .emergency__aside--image {
     aspect-ratio: auto;
     padding-top: 12px;

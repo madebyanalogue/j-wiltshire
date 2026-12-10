@@ -85,7 +85,7 @@ function ctaButtonClass(index) {
   max-width: none;
 }
 
-@media (min-width: 800px) {
+@media (min-width: 1200px) {
   .cta__layout--with-image {
     grid-template-columns: minmax(180px, 280px) minmax(0, 1fr);
     gap: 48px;

@@ -251,6 +251,7 @@ async function handleSubmit() {
   gap: var(--form-gap);
   min-width: 0;
   overflow: auto;
+  padding: var(--section-module-padding) var(--section-module-padding) 0 0;
 }
 
 .contact__row {

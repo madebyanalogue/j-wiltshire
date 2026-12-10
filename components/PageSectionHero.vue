@@ -201,7 +201,7 @@ onBeforeUnmount(() => {
   min-height: calc(100dvh - var(--header-height));
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1200px) {
   .hero__layout--split {
     grid-template-columns: repeat(2, 1fr);
     gap: 0;
@@ -225,7 +225,7 @@ onBeforeUnmount(() => {
   object-fit: cover;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1200px) {
   .hero__split-media,
   .hero__split-image,
   .hero__split-placeholder {

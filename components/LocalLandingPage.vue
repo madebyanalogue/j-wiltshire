@@ -224,7 +224,7 @@ const contactSection = computed(() => ({
   align-items: stretch;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1200px) {
   .local-page__hero-layout {
     grid-template-columns: repeat(2, 1fr);
     gap: 0;

@@ -44,7 +44,7 @@ const imageUrl = computed(() => resolveSanityAssetUrl(props.section?.textAndImag
   align-items: center;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1200px) {
   .text-image {
     grid-template-columns: 1fr 1fr;
   }

@@ -183,11 +183,7 @@ onBeforeUnmount(() => {
 }
 
 .coverage {
-  background: white;
-  border: 1px solid #ddd;
-}
-
-.coverage-section--has-bg .coverage {
+  background: transparent;
   border: 0;
 }
 
@@ -195,6 +191,30 @@ onBeforeUnmount(() => {
   justify-content: center;
   align-items: center;
   overflow: auto;
+  padding: 0;
+}
+
+@media (max-width: 1199px) {
+  .coverage__copy {
+    padding-top: 48px;
+    padding-bottom: 48px;
+  }
+}
+
+/* Nested card treatment from 1200px up */
+@media (min-width: 1200px) {
+  .coverage {
+    background: white;
+    border: 1px solid #ddd;
+  }
+
+  .coverage-section--has-bg .coverage {
+    border: 0;
+  }
+
+  .coverage__copy {
+    padding: min(6vw, 60px);
+  }
 }
 
 .coverage__intro {
@@ -225,6 +245,13 @@ onBeforeUnmount(() => {
   gap: 0;
   padding: 0;
   overflow: hidden;
+  min-height: min(70vw, 28rem);
+}
+
+@media (min-width: 1200px) {
+  .coverage__map-shell {
+    min-height: 0;
+  }
 }
 
 .coverage__map {

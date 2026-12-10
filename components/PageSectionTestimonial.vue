@@ -8,22 +8,77 @@
       isSplit ? 'testimonials--split' : 'testimonials--overlay',
     ]"
   >
-    <div
-      v-if="!isSplit"
-      class="testimonials__bg"
-      aria-hidden="true"
-      :style="{ backgroundImage: `url(${imageSrc})` }"
-    />
+    <!-- Overlay: photo stage keeps background behind testimonials -->
+    <div v-if="!isSplit" class="testimonials__stage">
+      <div
+        class="testimonials__bg"
+        aria-hidden="true"
+        :style="{ backgroundImage: `url(${imageSrc})` }"
+      />
 
-    <div class="wrapper">
-      <div class="section-modules">
-        <div
-          v-if="!isSplit"
-          class="section-module section-module--square testimonials__aside"
-        >
-          <GoogleReviewsBadge />
+      <div class="wrapper">
+        <div class="section-modules">
+          <div class="section-module section-module--square testimonials__aside">
+            <GoogleReviewsBadge />
+          </div>
+
+          <div class="section-module section-module--square testimonials__main">
+            <div v-if="items.length" class="testimonials__stack">
+              <div
+                v-for="(item, index) in items"
+                :key="item._key || index"
+                class="testimonials__card"
+                :class="{ 'is-active': index === activeIndex }"
+                :aria-hidden="index !== activeIndex"
+              >
+                <blockquote class="testimonials__quote">
+                  <p class="h6">{{ item.quote }}</p>
+                </blockquote>
+
+                <div class="testimonials__footer">
+                  <cite class="h3 testimonials__cite">{{ item.name }}</cite>
+                  <div v-if="items.length > 1" class="testimonials__nav">
+                    <button
+                      type="button"
+                      class="testimonials__arrow testimonials__arrow--prev"
+                      aria-label="Previous review"
+                      @click="prev"
+                    >
+                      <svg class="testimonials__arrow-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none">
+                        <path d="M20 12H4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                        <path d="M10 6 4 12l6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      class="testimonials__arrow testimonials__arrow--next"
+                      aria-label="Next review"
+                      @click="next"
+                    >
+                      <svg class="testimonials__arrow-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none">
+                        <path d="M4 12h16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                        <path d="m14 6 6 6-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
+      </div>
+    </div>
 
+    <!-- Overlay mobile: Google reviews on white with border-top -->
+    <div v-if="!isSplit" class="testimonials__reviews-band">
+      <div class="wrapper testimonials__reviews-band-inner">
+        <GoogleReviewsBadge />
+      </div>
+    </div>
+
+    <!-- Split layout -->
+    <div v-else class="wrapper">
+      <div class="section-modules">
         <div class="section-module section-module--square testimonials__main">
           <div v-if="items.length" class="testimonials__stack">
             <div
@@ -68,10 +123,7 @@
           </div>
         </div>
 
-        <div
-          v-if="isSplit"
-          class="section-module section-module--square testimonials__media"
-        >
+        <div class="section-module section-module--square testimonials__media">
           <img
             v-if="imageSrc"
             class="testimonials__image"
@@ -152,6 +204,11 @@ watch(items, (list) => {
   background: var(--color-forest);
 }
 
+.testimonials__stage {
+  position: relative;
+  isolation: isolate;
+}
+
 .testimonials__bg {
   position: absolute;
   inset: 0;
@@ -169,7 +226,8 @@ watch(items, (list) => {
   background: rgb(21 38 9 / 10%);
 }
 
-.testimonials > .wrapper {
+.testimonials__stage > .wrapper,
+.testimonials--split > .wrapper {
   position: relative;
   z-index: 1;
 }
@@ -184,6 +242,19 @@ watch(items, (list) => {
 .testimonials__main {
   align-items: center;
   justify-content: center;
+}
+
+.testimonials__reviews-band {
+  display: none;
+  background: var(--color-white);
+  border-top: 1px solid var(--border-colour);
+}
+
+.testimonials__reviews-band-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-block: 48px;
 }
 
 .testimonials__stack {
@@ -278,13 +349,26 @@ watch(items, (list) => {
   opacity: 0.7;
 }
 
-@media (max-width: 899px) {
+@media (max-width: 1199px) {
+  .testimonials--overlay .testimonials__aside {
+    display: none;
+  }
+
+  .testimonials--overlay .testimonials__reviews-band {
+    display: block;
+  }
+
+  .testimonials--overlay .section-modules {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .testimonials__main.section-module--square {
     aspect-ratio: auto;
   }
 
   .testimonials__card {
     min-height: 0;
+    padding-bottom: 18px;
   }
 
   .testimonials__footer {
@@ -315,6 +399,13 @@ watch(items, (list) => {
   gap: 0;
   padding: 0;
   overflow: hidden;
+  min-height: min(70vw, 28rem);
+}
+
+@media (min-width: 1200px) {
+  .testimonials__media {
+    min-height: 0;
+  }
 }
 
 .testimonials__image,

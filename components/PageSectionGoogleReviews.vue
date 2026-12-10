@@ -35,7 +35,7 @@ const text = computed(() => props.section?.googleReviewsText?.trim() || '')
   justify-content: center;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1200px) {
   .google-reviews__copy {
     border-left: 1px solid var(--border-colour);
   }

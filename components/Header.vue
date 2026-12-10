@@ -271,6 +271,8 @@ onBeforeUnmount(() => {
   width: 44px;
   height: 44px;
   margin: 0;
+  margin-left: -11px;
+  margin-right: 6px;
   padding: 0;
   border: 0;
   background: transparent;

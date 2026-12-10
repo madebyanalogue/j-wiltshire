@@ -415,15 +415,8 @@ onBeforeUnmount(() => {
   display: grid;
   gap: var(--gap-lg);
   align-items: stretch;
-  background: white;
-  border: 1px solid #ddd;
-}
-
-@media (min-width: 900px) {
-  .services__layout {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 0;
-  }
+  background: transparent;
+  border: 0;
 }
 
 .services__copy {
@@ -431,8 +424,34 @@ onBeforeUnmount(() => {
   flex-direction: column;
   justify-content: center;
   gap: var(--section-module-gap);
-  padding: var(--section-module-padding);
+  padding: 0;
   min-height: 100%;
+}
+
+@media (min-width: 1200px) {
+  .services__layout {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0;
+  }
+}
+
+@media (max-width: 1199px) {
+  .services__copy {
+    padding-top: 48px;
+    padding-bottom: 48px;
+  }
+}
+
+/* Nested card treatment from 1200px up */
+@media (min-width: 1200px) {
+  .services__layout {
+    background: white;
+    border: 1px solid #ddd;
+  }
+
+  .services__copy {
+    padding: min(6vw, 140px);
+  }
 }
 
 .services__intro {
